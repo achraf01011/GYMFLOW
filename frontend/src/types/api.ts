@@ -1,6 +1,9 @@
+export type AppRole = 'ADMIN' | 'COACH' | 'ADHERENT';
+
 export interface User {
   id: number;
-  name: string;
+  email: string;
+  role: AppRole;
 }
 
 export type { DashboardStats } from '@/features/dashboard/types/dashboardStats';

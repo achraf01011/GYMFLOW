@@ -1,7 +1,8 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import type { AppRole } from '@/contexts/AuthContextDefinition';
 import { useAuth } from '@/contexts/useAuth';
 import { RoutePlaceholder } from '@/components/shared/RoutePlaceholder';
+import { RouteLoading } from '@/components/shared/RouteLoading';
 
 interface RequireRoleProps {
   allowedRoles: AppRole[];
@@ -11,13 +12,13 @@ export function RequireRole({ allowedRoles }: RequireRoleProps) {
   const { state } = useAuth();
   const location = useLocation();
 
-  if (state.status === 'unconfigured') {
-    return (
-      <RoutePlaceholder
-        title="Authentification à configurer"
-        description="La protection des espaces est prête. Le flux d'authentification et le format des rôles restent à valider avec le backend."
-      />
-    );
+  if (state.status === 'loading') return <RouteLoading />;
+
+  if (state.status === 'error') {
+    return <main className="mx-auto grid min-h-screen max-w-3xl content-center gap-4 p-6">
+      <RoutePlaceholder title="Vérification de session impossible" description={state.message} />
+      <Link to="/login" className="font-semibold text-gym-red hover:underline">Aller à la connexion</Link>
+    </main>;
   }
 
   if (state.status === 'unauthenticated') {

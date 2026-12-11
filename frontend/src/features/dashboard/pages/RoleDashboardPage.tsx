@@ -15,7 +15,7 @@ const mad = (value: number) => new Intl.NumberFormat('fr-MA',{style:'currency',c
 export function RoleDashboardPage() {
   const { state } = useAuth();
   const role = state.status === 'authenticated' ? state.user.role : 'ADMIN';
-  const name = state.status === 'authenticated' ? state.user.name : 'Équipe GYMFLOW';
+  const name = state.status === 'authenticated' ? (state.user.name ?? state.user.email) : 'Équipe GYMFLOW';
   const stats = useDashboardStats();
   const sessions = useDomainRecords('sessions').data ?? [];
   const reservations = useDomainRecords('reservations').data ?? [];

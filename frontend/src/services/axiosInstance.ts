@@ -1,4 +1,8 @@
 import axios from 'axios';
+import { dataMode } from '@/shared/config/dataMode';
+import { clearAuthToken, getAuthToken } from '@/features/auth/services/authTokenStorage';
+
+export const AUTH_UNAUTHORIZED_EVENT = 'gymflow:unauthorized';
 
 export const axiosInstance = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -10,8 +14,7 @@ export const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    // Add auth token if present
-    const token = localStorage.getItem('gymflow_token');
+    const token = dataMode === 'api' ? getAuthToken() : null;
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -23,11 +26,9 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Centralized error handling
-    if (error.response) {
-      console.error('API Error:', error.response.status, error.response.data);
-    } else {
-      console.error('Network Error:', error.message);
+    if (error.response?.status === 401) {
+      clearAuthToken();
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
     }
     return Promise.reject(error);
   }

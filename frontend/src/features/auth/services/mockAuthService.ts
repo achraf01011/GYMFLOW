@@ -22,11 +22,11 @@ export const mockAuthService = {
     if (!user || passwords.get(normalized) !== password) throw new Error('Adresse e-mail ou mot de passe incorrect.');
     return { ...user };
   },
-  async register(input: { name: string; email: string; password: string }): Promise<MockUser> {
+  async register(input: { email: string; password: string }): Promise<MockUser> {
     if (dataMode !== 'mock') throw new Error('L’inscription API attend la validation du contrat Backend.');
     const email = input.email.trim().toLowerCase();
     if (mockUsers.some((user) => user.email.toLowerCase() === email)) throw new Error('Cette adresse e-mail possède déjà un compte.');
-    const user: MockUser = { id: `mock-member-${crypto.randomUUID()}`, name: input.name.trim(), email, role: 'ADHERENT' };
+    const user: MockUser = { id: `mock-member-${crypto.randomUUID()}`, email, role: 'ADHERENT' };
     insertMockRecord('users', user);
     mockUsers.push(user);
     passwords.set(email, input.password);

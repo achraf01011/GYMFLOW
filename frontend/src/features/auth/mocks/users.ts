@@ -1,8 +1,8 @@
-import type { AppRole } from '@/contexts/AuthContextDefinition';
+import type { AppRole } from '@/types/api';
 
 export interface MockUser {
   id: string;
-  name: string;
+  name?: string;
   email: string;
   role: AppRole;
   linkedEntityId?: string;
