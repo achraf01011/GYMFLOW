@@ -1,0 +1,27 @@
+import type { Reservation } from '../types/reservation';
+
+export const mockReservations: Reservation[] = [
+  { id: 'reservation-demo-001', memberId: 'member-demo-1001', sessionId: 'session-demo-001', status: 'CHECKED_IN', createdAt: '2026-12-01T10:00:00+01:00' },
+  { id: 'reservation-demo-002', memberId: 'member-demo-1003', sessionId: 'session-demo-001', status: 'CHECKED_IN', createdAt: '2026-12-02T14:00:00+01:00' },
+  { id: 'reservation-demo-003', memberId: 'member-demo-1005', sessionId: 'session-demo-001', status: 'NO_SHOW', createdAt: '2026-12-02T16:00:00+01:00' },
+  { id: 'reservation-demo-004', memberId: 'member-demo-1002', sessionId: 'session-demo-001', status: 'CHECKED_IN', createdAt: '2026-12-02T17:00:00+01:00' },
+  { id: 'reservation-demo-005', memberId: 'member-demo-1001', sessionId: 'session-demo-002', status: 'CHECKED_IN', createdAt: '2026-12-05T10:00:00+01:00' },
+  { id: 'reservation-demo-006', memberId: 'member-demo-1007', sessionId: 'session-demo-002', status: 'CHECKED_IN', createdAt: '2026-12-06T10:00:00+01:00' },
+  { id: 'reservation-demo-007', memberId: 'member-demo-1008', sessionId: 'session-demo-002', status: 'CHECKED_IN', createdAt: '2026-12-06T11:00:00+01:00' },
+  { id: 'reservation-demo-008', memberId: 'member-demo-1010', sessionId: 'session-demo-002', status: 'NO_SHOW', createdAt: '2026-12-06T12:00:00+01:00' },
+  { id: 'reservation-demo-009', memberId: 'member-demo-1005', sessionId: 'session-demo-003', status: 'CHECKED_IN', createdAt: '2026-12-07T12:00:00+01:00' },
+  { id: 'reservation-demo-010', memberId: 'member-demo-1009', sessionId: 'session-demo-003', status: 'CHECKED_IN', createdAt: '2026-12-08T12:00:00+01:00' },
+  { id: 'reservation-demo-011', memberId: 'member-demo-1003', sessionId: 'session-demo-003', status: 'CANCELLED', createdAt: '2026-12-08T13:00:00+01:00' },
+  { id: 'reservation-demo-012', memberId: 'member-demo-1002', sessionId: 'session-demo-004', status: 'BOOKED', createdAt: '2026-12-10T09:00:00+01:00' },
+  { id: 'reservation-demo-013', memberId: 'member-demo-1006', sessionId: 'session-demo-004', status: 'BOOKED', createdAt: '2026-12-10T09:10:00+01:00' },
+  { id: 'reservation-demo-014', memberId: 'member-demo-1001', sessionId: 'session-demo-004', status: 'BOOKED', createdAt: '2026-12-10T09:20:00+01:00' },
+  { id: 'reservation-demo-015', memberId: 'member-demo-1003', sessionId: 'session-demo-004', status: 'BOOKED', createdAt: '2026-12-10T09:30:00+01:00' },
+  { id: 'reservation-demo-016', memberId: 'member-demo-1003', sessionId: 'session-demo-005', status: 'BOOKED', createdAt: '2026-12-10T10:00:00+01:00' },
+  { id: 'reservation-demo-017', memberId: 'member-demo-1005', sessionId: 'session-demo-005', status: 'BOOKED', createdAt: '2026-12-10T10:10:00+01:00' },
+  { id: 'reservation-demo-018', memberId: 'member-demo-1010', sessionId: 'session-demo-005', status: 'BOOKED', createdAt: '2026-12-10T10:20:00+01:00' },
+  { id: 'reservation-demo-019', memberId: 'member-demo-1007', sessionId: 'session-demo-006', status: 'BOOKED', createdAt: '2026-12-11T09:00:00+01:00' },
+  { id: 'reservation-demo-020', memberId: 'member-demo-1008', sessionId: 'session-demo-006', status: 'BOOKED', createdAt: '2026-12-11T09:10:00+01:00' },
+  { id: 'reservation-demo-021', memberId: 'member-demo-1001', sessionId: 'session-demo-007', status: 'BOOKED', createdAt: '2026-12-11T12:00:00+01:00' },
+  { id: 'reservation-demo-022', memberId: 'member-demo-1003', sessionId: 'session-demo-007', status: 'WAITLISTED', createdAt: '2026-12-11T12:10:00+01:00' },
+  { id: 'reservation-demo-023', memberId: 'member-demo-1007', sessionId: 'session-demo-008', status: 'CANCELLED', createdAt: '2026-12-10T10:00:00+01:00' },
+];

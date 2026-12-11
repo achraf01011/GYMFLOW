@@ -1,0 +1,178 @@
+{
+  "locations": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "name": "GymFlow Agdal",
+      "city": "Rabat",
+      "address": "Quartier Agdal, Rabat",
+      "timezone": "Africa/Casablanca",
+      "phone": "+212 600 000 001"
+    }
+  ],
+  "users": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "name": "Admin GymFlow",
+      "email": "admin@example.test",
+      "role": "ADMIN",
+      "locationIds": ["10000000-0000-4000-8000-000000000001"]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "name": "Coach Demo",
+      "email": "coach@example.test",
+      "role": "COACH",
+      "locationIds": ["10000000-0000-4000-8000-000000000001"]
+    }
+  ],
+  "members": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "firstName": "Sara",
+      "lastName": "Demo",
+      "email": "sara@example.test",
+      "phone": "+212 600 111 111",
+      "birthDate": "1998-05-12",
+      "locationId": "10000000-0000-4000-8000-000000000001",
+      "status": "ACTIVE",
+      "avatarUrl": null,
+      "createdAt": "2026-01-15T10:00:00+01:00"
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "firstName": "Yassine",
+      "lastName": "Demo",
+      "email": "yassine@example.test",
+      "phone": "+212 600 222 222",
+      "birthDate": null,
+      "locationId": "10000000-0000-4000-8000-000000000001",
+      "status": "LEAD",
+      "avatarUrl": null,
+      "createdAt": "2026-02-01T12:30:00+01:00"
+    }
+  ],
+  "plans": [
+    {
+      "id": "40000000-0000-4000-8000-000000000001",
+      "name": "Fitness mensuel",
+      "durationDays": 30,
+      "price": 300,
+      "currency": "MAD",
+      "features": ["Accès salle", "Cours collectifs"],
+      "active": true
+    },
+    {
+      "id": "40000000-0000-4000-8000-000000000002",
+      "name": "Fitness + piscine trimestriel",
+      "durationDays": 90,
+      "price": 1200,
+      "currency": "MAD",
+      "features": ["Accès salle", "Cours collectifs", "Piscine"],
+      "active": true
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "41000000-0000-4000-8000-000000000001",
+      "memberId": "30000000-0000-4000-8000-000000000001",
+      "planId": "40000000-0000-4000-8000-000000000001",
+      "startDate": "2026-12-01",
+      "endDate": "2026-12-31",
+      "status": "ACTIVE"
+    }
+  ],
+  "classes": [
+    {
+      "id": "50000000-0000-4000-8000-000000000001",
+      "name": "Spinning",
+      "description": "Séance cardio en vélo indoor.",
+      "durationMinutes": 45,
+      "level": "ALL_LEVELS",
+      "imageUrl": null
+    },
+    {
+      "id": "50000000-0000-4000-8000-000000000002",
+      "name": "Cross-training",
+      "description": "Entraînement fonctionnel encadré par un coach.",
+      "durationMinutes": 50,
+      "level": "INTERMEDIATE",
+      "imageUrl": null
+    }
+  ],
+  "sessions": [
+    {
+      "id": "60000000-0000-4000-8000-000000000001",
+      "classId": "50000000-0000-4000-8000-000000000001",
+      "locationId": "10000000-0000-4000-8000-000000000001",
+      "coachId": "20000000-0000-4000-8000-000000000002",
+      "startsAt": "2026-12-15T18:00:00+01:00",
+      "endsAt": "2026-12-15T18:45:00+01:00",
+      "capacity": 18,
+      "bookedCount": 9,
+      "room": "Studio 1",
+      "status": "SCHEDULED"
+    }
+  ],
+  "bookings": [
+    {
+      "id": "61000000-0000-4000-8000-000000000001",
+      "sessionId": "60000000-0000-4000-8000-000000000001",
+      "memberId": "30000000-0000-4000-8000-000000000001",
+      "status": "BOOKED",
+      "createdAt": "2026-12-10T09:00:00+01:00"
+    }
+  ],
+  "payments": [
+    {
+      "id": "62000000-0000-4000-8000-000000000001",
+      "memberId": "30000000-0000-4000-8000-000000000001",
+      "subscriptionId": "41000000-0000-4000-8000-000000000001",
+      "amount": 300,
+      "currency": "MAD",
+      "method": "CASH",
+      "status": "PAID",
+      "reference": "DEMO-CASH-0001",
+      "paidAt": "2026-12-01T10:15:00+01:00"
+    }
+  ],
+  "media": [
+    {
+      "id": "70000000-0000-4000-8000-000000000001",
+      "type": "IMAGE",
+      "title": "Salle de musculation",
+      "url": "https://media.example.test/gym/strength-room.webp",
+      "thumbnailUrl": "https://media.example.test/gym/strength-room-thumb.webp",
+      "mimeType": "image/webp",
+      "altText": "Espace musculation du club GymFlow",
+      "published": true
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000002",
+      "type": "VIDEO",
+      "title": "Visite du club",
+      "url": "https://media.example.test/gym/club-tour.mp4",
+      "thumbnailUrl": "https://media.example.test/gym/club-tour-poster.webp",
+      "mimeType": "video/mp4",
+      "durationSeconds": 42,
+      "published": true
+    },
+    {
+      "id": "70000000-0000-4000-8000-000000000003",
+      "type": "MODEL_3D",
+      "title": "Modèle de démonstration",
+      "url": "https://media.example.test/gym/equipment-demo.glb",
+      "thumbnailUrl": "https://media.example.test/gym/equipment-demo-poster.webp",
+      "mimeType": "model/gltf-binary",
+      "published": false
+    }
+  ],
+  "dashboard": {
+    "totalMembers": 2,
+    "activeSubscriptions": 1,
+    "monthlyRevenue": 1500,
+    "currency": "MAD",
+    "todayCheckIns": 24,
+    "upcomingSessions": 3,
+    "membershipGrowthPercent": 8.5
+  }
+}
