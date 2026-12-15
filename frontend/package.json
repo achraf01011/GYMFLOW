@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --configLoader runner",
+    "dev": "vite --configLoader runner --port=8000",
     "mock": "prism mock openapi.yaml -p 8080",
     "build": "tsc -b && vite build --configLoader runner",
     "lint": "eslint .",

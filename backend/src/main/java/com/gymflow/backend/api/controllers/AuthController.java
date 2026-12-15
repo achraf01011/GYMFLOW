@@ -4,12 +4,14 @@ package com.gymflow.backend.api.controllers;
 import com.gymflow.backend.api.dto.request.RegisterRequest;
 import com.gymflow.backend.api.dto.request.LoginRequest;
 import com.gymflow.backend.api.dto.response.AuthResponse;
+import com.gymflow.backend.api.dto.response.UserResponse;
 import com.gymflow.backend.models.entities.User;
 import com.gymflow.backend.models.services.AuthService;
 
 import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
+import java.security.Principal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -54,5 +56,12 @@ public class AuthController {
                 token, user.getId(), user.getEmail(), user.getRole());
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserResponse> me(Principal principal) {
+        User user = authService.findByEmail(principal.getName());
+        return ResponseEntity.ok(new UserResponse(
+                user.getId(), user.getEmail(), user.getRole()));
     }
 }

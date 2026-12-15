@@ -25,10 +25,21 @@ axiosInstance.interceptors.request.use(
 
 axiosInstance.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
     if (error.response?.status === 401) {
-      clearAuthToken();
-      if (typeof window !== 'undefined') window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+      const requestPath = error.config?.url?.replace(/\/+$/, '') ?? '';
+      const isCurrentUserRequest = requestPath.endsWith('/auth/me');
+
+      if (isCurrentUserRequest || !getAuthToken()) {
+        clearAuthToken();
+        if (typeof window !== 'undefined') window.dispatchEvent(new Event(AUTH_UNAUTHORIZED_EVENT));
+      } else {
+        try {
+          await axiosInstance.get('/auth/me');
+        } catch {
+          // The /auth/me 401 handler clears an actually invalid session.
+        }
+      }
     }
     return Promise.reject(error);
   }
