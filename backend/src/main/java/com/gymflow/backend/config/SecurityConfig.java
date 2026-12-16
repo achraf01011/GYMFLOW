@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -64,6 +65,9 @@ public class SecurityConfig {
                         exception.authenticationEntryPoint(authenticationEntryPoint)
                 ).authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/members").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/members", "/api/members/**")
+                        .hasAnyRole("ADMIN", "COACH")
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(
