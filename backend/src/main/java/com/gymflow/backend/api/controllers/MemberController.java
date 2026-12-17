@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.UUID;
+import com.gymflow.backend.api.dto.request.UpdateMemberRequest;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 @RestController
 @RequestMapping("/api/members")
@@ -45,5 +47,13 @@ public class MemberController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) MemberStatus status) {
         return ResponseEntity.ok(memberService.list(page, pageSize, search, status));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<MemberResponse> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateMemberRequest request) {
+
+        return ResponseEntity.ok(memberService.update(id, request));
     }
 }

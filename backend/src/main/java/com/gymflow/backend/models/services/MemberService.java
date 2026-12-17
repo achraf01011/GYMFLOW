@@ -1,5 +1,6 @@
 package com.gymflow.backend.models.services;
 
+import com.gymflow.backend.api.dto.request.UpdateMemberRequest;
 import com.gymflow.backend.api.dto.request.CreateMemberRequest;
 import com.gymflow.backend.api.dto.response.MemberPageResponse;
 import com.gymflow.backend.api.dto.response.MemberResponse;
@@ -53,6 +54,68 @@ public class MemberService {
         } catch (DataIntegrityViolationException exception) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered", exception);
         }
+    }
+
+    @Transactional
+    public MemberResponse update(UUID id, UpdateMemberRequest request) {
+
+        Member member = memberRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Member not found"
+                        )
+                );
+
+        if (request.firstName() != null) {
+            if (request.firstName().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "First name cannot be blank");
+            }
+            member.setFirstName(request.firstName().trim());
+        }
+
+        if (request.lastName() != null) {
+            if (request.lastName().isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Last name cannot be blank");
+            }
+            member.setLastName(request.lastName().trim());
+        }
+
+        if (request.email() != null) {
+            String email = request.email().trim().toLowerCase(Locale.ROOT);
+
+            if (email.isBlank()) {
+                throw new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Email cannot be blank");
+            }
+
+            if (memberRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT, "Email already registered");
+            }
+
+            member.setEmail(email);
+        }
+
+        if (request.phone() != null) {
+            member.setPhone(request.phone().trim());
+        }
+
+        if (request.locationId() != null) {
+            member.setLocationId(request.locationId().trim());
+        }
+
+        if (request.birthDate() != null) {
+            member.setBirthDate(request.birthDate());
+        }
+
+        if (request.status() != null) {
+            member.setStatus(request.status());
+        }
+
+        return MemberResponse.from(memberRepository.save(member));
     }
 
     @Transactional(readOnly = true)
