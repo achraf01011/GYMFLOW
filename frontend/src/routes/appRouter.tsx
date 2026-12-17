@@ -18,12 +18,13 @@ const ReportsPage = lazy(() => import('@/features/reports/pages/ReportsPage').th
 const SettingsPage = lazy(() => import('@/features/settings/pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 const ProgressPage = lazy(() => import('@/features/progress/pages/ProgressPage').then((m) => ({ default: m.ProgressPage })));
 const DomainPage = lazy(() => import('@/features/shared/pages/DomainPage').then((m) => ({ default: m.DomainPage })));
+const AdminSubscriptionsPage = lazy(() => import('@/features/subscriptions/pages/AdminSubscriptionsPage').then((m) => ({ default: m.AdminSubscriptionsPage })));
+const AdminPlansPage = lazy(() => import('@/features/subscriptions/pages/AdminPlansPage').then((m) => ({ default: m.AdminPlansPage })));
+const AdminPaymentsPage = lazy(() => import('@/features/payments/pages/AdminPaymentsPage').then((m) => ({ default: m.AdminPaymentsPage })));
+const MySubscriptionPage = lazy(() => import('@/features/subscriptions/pages/MySubscriptionPage').then((m) => ({ default: m.MySubscriptionPage })));
 
 const adminPages = [
   ['coaches', 'coaches', 'Coachs et spécialités sportives.'],
-  ['plans', 'plans', 'Catalogue des formules et tarifs en MAD.'],
-  ['subscriptions', 'subscriptions', 'État et échéances des abonnements.'],
-  ['payments', 'payments', 'Historique des paiements; aucun paiement réel n’est déclenché.'],
   ['classes', 'classes', 'Catalogue des cours collectifs.'],
   ['schedule', 'sessions', 'Séances, horaires et capacités.'],
   ['reservations', 'reservations', 'Réservations, listes d’attente et statuts.'],
@@ -38,6 +39,9 @@ function adminChildren() {
     { path: 'members/new', element: <MemberEditorPage /> },
     { path: 'members/:memberId', element: <MemberDetailsPage /> },
     { path: 'members/:memberId/edit', element: <MemberEditorPage /> },
+    { path: 'subscriptions', element: <AdminSubscriptionsPage /> },
+    { path: 'plans', element: <AdminPlansPage /> },
+    { path: 'payments', element: <AdminPaymentsPage /> },
     ...adminPages.map(([path, collection, description]) => ({ path, element: <DomainPage collection={collection} description={description} /> })),
     { path: 'progress', element: <ProgressPage /> },
     { path: 'reports', element: <ReportsPage /> },
@@ -48,10 +52,11 @@ function adminChildren() {
 function roleChildren(role: 'COACH' | 'ADHERENT') {
   const entries = role === 'COACH'
     ? [['schedule', 'sessions'], ['classes', 'classes'], ['members', 'reservations'], ['progress', 'progressRecords']] as const
-    : [['subscription', 'subscriptions'], ['classes', 'sessions'], ['reservations', 'reservations'], ['progress', 'progressRecords'], ['profile', 'users']] as const;
+    : [['classes', 'sessions'], ['reservations', 'reservations'], ['progress', 'progressRecords'], ['profile', 'users']] as const;
   return [
     { index: true, element: <Navigate to="dashboard" replace /> },
     { path: 'dashboard', element: role === 'COACH' ? <CoachDashboardPage /> : <RoleDashboardPage /> },
+    ...(role === 'ADHERENT' ? [{ path: 'subscription', element: <MySubscriptionPage /> }] : []),
     ...entries.map(([path, collection]) => ({
       path,
       element: path === 'progress'

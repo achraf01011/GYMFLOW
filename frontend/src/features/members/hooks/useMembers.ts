@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MemberFilters, MemberId, MemberInput, MemberPatch } from '../types/member';
 import { membersService } from '../services/memberService';
+import { memberAccountApiService } from '../services/memberAccountApiService';
 
 export const memberQueryKeys = {
   all: ['members'] as const,
@@ -58,6 +59,17 @@ export function useArchiveMember() {
       queryClient.setQueryData(memberQueryKeys.detail(member.id), member);
       await queryClient.invalidateQueries({ queryKey: memberQueryKeys.all });
       await queryClient.invalidateQueries({ queryKey: ['dashboard', 'stats'] });
+    },
+  });
+}
+
+export function useLinkMemberAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, email }: { id: MemberId; email: string }) => memberAccountApiService.linkAccount(id, email),
+    onSuccess: async (member) => {
+      queryClient.setQueryData(memberQueryKeys.detail(member.id), member);
+      await queryClient.invalidateQueries({ queryKey: memberQueryKeys.all });
     },
   });
 }

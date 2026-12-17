@@ -6,7 +6,11 @@ import com.gymflow.backend.api.dto.response.MemberPageResponse;
 import com.gymflow.backend.api.dto.response.MemberResponse;
 import com.gymflow.backend.models.entities.Member;
 import com.gymflow.backend.models.entities.MemberStatus;
+import com.gymflow.backend.models.entities.Role;
+import com.gymflow.backend.models.entities.User;
 import com.gymflow.backend.models.repositories.MemberRepository;
+import com.gymflow.backend.models.repositories.UserRepository;
+import com.gymflow.backend.api.dto.request.LinkMemberAccountRequest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -28,9 +32,11 @@ public class MemberService {
 
     private static final int MAX_PAGE_SIZE = 100;
     private final MemberRepository memberRepository;
+    private final UserRepository userRepository;
 
-    public MemberService(MemberRepository memberRepository) {
+    public MemberService(MemberRepository memberRepository, UserRepository userRepository) {
         this.memberRepository = memberRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional
@@ -123,6 +129,26 @@ public class MemberService {
         Member member = memberRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found"));
         return MemberResponse.from(member);
+    }
+
+    @Transactional
+    public MemberResponse linkAccount(UUID memberId, LinkMemberAccountRequest request) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Member not found"));
+        User user = userRepository.findByEmailIgnoreCase(request.email().trim())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Adherent account not found"));
+        if (user.getRole() != Role.ADHERENT) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only an ADHERENT account can be linked");
+        }
+        if (member.getUser() != null && !member.getUser().getId().equals(user.getId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Member is already linked to another account");
+        }
+        Member existingMember = memberRepository.findByUserId(user.getId()).orElse(null);
+        if (existingMember != null && !existingMember.getId().equals(memberId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Adherent account is already linked to another member");
+        }
+        member.setUser(user);
+        return MemberResponse.from(memberRepository.save(member));
     }
 
     @Transactional(readOnly = true)

@@ -1,6 +1,7 @@
 package com.gymflow.backend.api.controllers;
 
 import com.gymflow.backend.api.dto.request.CreateMemberRequest;
+import com.gymflow.backend.api.dto.request.LinkMemberAccountRequest;
 import com.gymflow.backend.api.dto.response.MemberPageResponse;
 import com.gymflow.backend.api.dto.response.MemberResponse;
 import com.gymflow.backend.models.entities.MemberStatus;
@@ -55,5 +56,12 @@ public class MemberController {
             @Valid @RequestBody UpdateMemberRequest request) {
 
         return ResponseEntity.ok(memberService.update(id, request));
+    }
+
+    @PostMapping("/{id}/link-account")
+    public ResponseEntity<MemberResponse> linkAccount(
+            @PathVariable UUID id,
+            @Valid @RequestBody LinkMemberAccountRequest request) {
+        return ResponseEntity.ok(memberService.linkAccount(id, request));
     }
 }

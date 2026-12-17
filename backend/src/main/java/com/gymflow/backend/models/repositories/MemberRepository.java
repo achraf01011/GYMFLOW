@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.UUID;
+import java.util.Optional;
 
 public interface MemberRepository extends JpaRepository<Member, UUID>,
         JpaSpecificationExecutor<Member> {
@@ -13,4 +14,8 @@ public interface MemberRepository extends JpaRepository<Member, UUID>,
     boolean existsByEmailIgnoreCase(String email);
 
     boolean existsByEmailIgnoreCaseAndIdNot(String email, UUID id);
+
+    Optional<Member> findByUserId(Long userId);
+
+    boolean existsByUserId(Long userId);
 }

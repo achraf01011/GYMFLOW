@@ -8,3 +8,9 @@ export interface Subscription {
   endDate: string;
   status: SubscriptionStatus;
 }
+
+
+export interface CreateSubscriptionInput {
+  planId: string;
+  startDate: string;
+}

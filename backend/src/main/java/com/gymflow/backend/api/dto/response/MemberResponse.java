@@ -15,7 +15,8 @@ public record MemberResponse(
         String locationId,
         MemberStatus status,
         LocalDate birthDate,
-        Instant createdAt
+        Instant createdAt,
+        boolean accountLinked
 ) {
     public static MemberResponse from(Member member) {
         return new MemberResponse(
@@ -27,6 +28,7 @@ public record MemberResponse(
                 member.getLocationId(),
                 member.getStatus(),
                 member.getBirthDate(),
-                member.getCreatedAt());
+                member.getCreatedAt(),
+                member.getUser() != null);
     }
 }

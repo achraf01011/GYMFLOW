@@ -10,4 +10,6 @@ import java.util.UUID;
 public interface SubscriptionRepository extends JpaRepository<Subscription, UUID> {
 
     List<Subscription> findByMemberId(UUID memberId);
+
+    List<Subscription> findByMemberIdOrderByStartDateDesc(UUID memberId);
 }
