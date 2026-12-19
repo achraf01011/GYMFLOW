@@ -1,0 +1,586 @@
+openapi: 3.0.3
+info:
+  title: GymFlow API
+  version: 1.0.0
+  description: >-
+    Contrat REST versionné pour la gestion d'un réseau de clubs de fitness.
+    Les médias doivent être hébergés dans un stockage objet et exposés par URL signée.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Développement local (à aligner avec le backend)
+tags:
+  - name: Authentification
+  - name: Tableau de bord
+  - name: Clubs
+  - name: Membres
+  - name: Abonnements
+  - name: Planning
+  - name: Réservations
+  - name: Paiements
+  - name: Médias
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      tags: [Authentification]
+      summary: Ouvrir une session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password, minLength: 8 }
+      responses:
+        '200':
+          description: Session créée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /auth/me:
+    get:
+      tags: [Authentification]
+      summary: Obtenir l'utilisateur connecté
+      responses:
+        '200':
+          description: Profil courant
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /dashboard/stats:
+    get:
+      tags: [Tableau de bord]
+      summary: Indicateurs de gestion pour une période et un club
+      parameters:
+        - { $ref: '#/components/parameters/LocationId' }
+        - in: query
+          name: from
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Indicateurs
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DashboardStats' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /locations:
+    get:
+      tags: [Clubs]
+      summary: Lister les clubs accessibles
+      responses:
+        '200':
+          description: Clubs
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Location' }
+  /members:
+    get:
+      tags: [Membres]
+      summary: Rechercher et paginer les membres
+      parameters:
+        - { $ref: '#/components/parameters/LocationId' }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+        - in: query
+          name: search
+          schema: { type: string, maxLength: 100 }
+        - in: query
+          name: status
+          schema: { type: string, enum: [ACTIVE, INACTIVE, LEAD] }
+      responses:
+        '200':
+          description: Page de membres
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MemberPage' }
+    post:
+      tags: [Membres]
+      summary: Créer un membre
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemberInput' }
+      responses:
+        '201':
+          description: Membre créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Member' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /members/{memberId}:
+    parameters:
+      - { $ref: '#/components/parameters/MemberId' }
+    get:
+      tags: [Membres]
+      summary: Consulter un membre
+      responses:
+        '200':
+          description: Membre
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Member' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Membres]
+      summary: Modifier les informations d'un membre
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemberPatch' }
+      responses:
+        '200':
+          description: Membre modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Member' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /plans:
+    get:
+      tags: [Abonnements]
+      summary: Lister les formules disponibles
+      parameters:
+        - { $ref: '#/components/parameters/LocationId' }
+      responses:
+        '200':
+          description: Formules
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Plan' }
+  /members/{memberId}/subscriptions:
+    parameters:
+      - { $ref: '#/components/parameters/MemberId' }
+    get:
+      tags: [Abonnements]
+      summary: Historique des abonnements d'un membre
+      responses:
+        '200':
+          description: Abonnements
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Subscription' }
+    post:
+      tags: [Abonnements]
+      summary: Affecter une formule à un membre
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [planId, startDate]
+              properties:
+                planId: { type: string, format: uuid }
+                startDate: { type: string, format: date }
+      responses:
+        '201':
+          description: Abonnement créé
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Subscription' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /classes:
+    get:
+      tags: [Planning]
+      summary: Lister les types de cours
+      parameters:
+        - { $ref: '#/components/parameters/LocationId' }
+      responses:
+        '200':
+          description: Cours
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ClassType' }
+  /sessions:
+    get:
+      tags: [Planning]
+      summary: Consulter les séances entre deux dates
+      parameters:
+        - { $ref: '#/components/parameters/LocationId' }
+        - in: query
+          name: from
+          required: true
+          schema: { type: string, format: date-time }
+        - in: query
+          name: to
+          required: true
+          schema: { type: string, format: date-time }
+      responses:
+        '200':
+          description: Séances planifiées
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ClassSession' }
+    post:
+      tags: [Planning]
+      summary: Créer une séance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassSessionInput' }
+      responses:
+        '201':
+          description: Séance créée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassSession' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /sessions/{sessionId}/bookings:
+    parameters:
+      - in: path
+        name: sessionId
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Réservations]
+      summary: Lister les réservations d'une séance (staff)
+      responses:
+        '200':
+          description: Réservations
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Booking' }
+    post:
+      tags: [Réservations]
+      summary: Réserver une place pour le membre connecté
+      responses:
+        '201':
+          description: Réservation confirmée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Booking' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /bookings/{bookingId}:
+    parameters:
+      - in: path
+        name: bookingId
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      tags: [Réservations]
+      summary: Annuler une réservation selon la politique du club
+      responses:
+        '204': { description: Réservation annulée }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /payments:
+    get:
+      tags: [Paiements]
+      summary: Historique des paiements (staff)
+      parameters:
+        - { $ref: '#/components/parameters/LocationId' }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: Paiements
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaymentPage' }
+    post:
+      tags: [Paiements]
+      summary: Enregistrer un paiement reçu (espèces, carte ou virement)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PaymentInput' }
+      responses:
+        '201':
+          description: Paiement enregistré
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Payment' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /media:
+    get:
+      tags: [Médias]
+      summary: Lister les médias publiés du club
+      parameters:
+        - { $ref: '#/components/parameters/LocationId' }
+        - in: query
+          name: type
+          schema: { type: string, enum: [IMAGE, VIDEO, MODEL_3D] }
+      responses:
+        '200':
+          description: Médias avec URL d'accès
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MediaAsset' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    LocationId:
+      in: query
+      name: locationId
+      schema: { type: string, format: uuid }
+      description: Filtre de club, limité aux clubs autorisés pour l'utilisateur.
+    Page:
+      in: query
+      name: page
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      in: query
+      name: pageSize
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    MemberId:
+      in: path
+      name: memberId
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Unauthorized:
+      description: Authentification absente ou expirée
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: Ressource introuvable
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Conflict:
+      description: Conflit métier (doublon, capacité atteinte ou état incompatible)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    ValidationError:
+      description: Données invalides
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+  schemas:
+    LoginResponse:
+      type: object
+      required: [accessToken, tokenType, expiresIn, user]
+      properties:
+        accessToken: { type: string }
+        tokenType: { type: string, example: Bearer }
+        expiresIn: { type: integer, description: Durée en secondes }
+        user: { $ref: '#/components/schemas/User' }
+    User:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email }
+        role: { type: string, enum: [ADMIN, MANAGER, COACH, RECEPTION, MEMBER] }
+        locationIds:
+          type: array
+          items: { type: string, format: uuid }
+    Location:
+      type: object
+      required: [id, name, city, timezone]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        city: { type: string }
+        address: { type: string }
+        timezone: { type: string, example: Africa/Casablanca }
+        phone: { type: string }
+    MemberInput:
+      type: object
+      required: [firstName, lastName, email, phone, locationId]
+      properties:
+        firstName: { type: string, maxLength: 80 }
+        lastName: { type: string, maxLength: 80 }
+        email: { type: string, format: email }
+        phone: { type: string, example: '+212600000000' }
+        birthDate: { type: string, format: date, nullable: true }
+        locationId: { type: string, format: uuid }
+        status: { type: string, enum: [ACTIVE, INACTIVE, LEAD], default: LEAD }
+        avatarUrl: { type: string, format: uri, nullable: true }
+    Member:
+      allOf:
+        - { $ref: '#/components/schemas/MemberInput' }
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            createdAt: { type: string, format: date-time }
+    MemberPatch:
+      type: object
+      minProperties: 1
+      properties:
+        firstName: { type: string, maxLength: 80 }
+        lastName: { type: string, maxLength: 80 }
+        email: { type: string, format: email }
+        phone: { type: string }
+        birthDate: { type: string, format: date, nullable: true }
+        locationId: { type: string, format: uuid }
+        status: { type: string, enum: [ACTIVE, INACTIVE, LEAD] }
+        avatarUrl: { type: string, format: uri, nullable: true }
+    MemberPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Member' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    DashboardStats:
+      type: object
+      required: [totalMembers, activeSubscriptions, monthlyRevenue, todayCheckIns]
+      properties:
+        totalMembers: { type: integer }
+        activeSubscriptions: { type: integer }
+        monthlyRevenue: { type: number, format: double, description: Montant en MAD }
+        currency: { type: string, enum: [MAD], default: MAD }
+        todayCheckIns: { type: integer }
+        upcomingSessions: { type: integer }
+        membershipGrowthPercent: { type: number, format: double }
+    Plan:
+      type: object
+      required: [id, name, durationDays, price, currency, features]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        durationDays: { type: integer }
+        price: { type: number, format: double }
+        currency: { type: string, enum: [MAD] }
+        features:
+          type: array
+          items: { type: string }
+        active: { type: boolean }
+    Subscription:
+      type: object
+      required: [id, memberId, planId, startDate, endDate, status]
+      properties:
+        id: { type: string, format: uuid }
+        memberId: { type: string, format: uuid }
+        planId: { type: string, format: uuid }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        status: { type: string, enum: [ACTIVE, EXPIRED, CANCELLED, PENDING] }
+    ClassType:
+      type: object
+      required: [id, name, durationMinutes]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, example: Spinning }
+        description: { type: string }
+        durationMinutes: { type: integer }
+        level: { type: string, enum: [BEGINNER, INTERMEDIATE, ADVANCED, ALL_LEVELS] }
+        imageUrl: { type: string, format: uri }
+    ClassSessionInput:
+      type: object
+      required: [classId, locationId, coachId, startsAt, endsAt, capacity]
+      properties:
+        classId: { type: string, format: uuid }
+        locationId: { type: string, format: uuid }
+        coachId: { type: string, format: uuid }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        capacity: { type: integer, minimum: 1 }
+        room: { type: string }
+    ClassSession:
+      allOf:
+        - { $ref: '#/components/schemas/ClassSessionInput' }
+        - type: object
+          required: [id, bookedCount]
+          properties:
+            id: { type: string, format: uuid }
+            bookedCount: { type: integer }
+            status: { type: string, enum: [SCHEDULED, CANCELLED, COMPLETED] }
+    Booking:
+      type: object
+      required: [id, sessionId, memberId, status, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        sessionId: { type: string, format: uuid }
+        memberId: { type: string, format: uuid }
+        status: { type: string, enum: [BOOKED, WAITLISTED, CANCELLED, CHECKED_IN, NO_SHOW] }
+        createdAt: { type: string, format: date-time }
+    PaymentInput:
+      type: object
+      required: [memberId, amount, currency, method, status]
+      properties:
+        memberId: { type: string, format: uuid }
+        subscriptionId: { type: string, format: uuid, nullable: true }
+        amount: { type: number, format: double, minimum: 0.01 }
+        currency: { type: string, enum: [MAD] }
+        method: { type: string, enum: [CASH, CARD, BANK_TRANSFER, ONLINE] }
+        status: { type: string, enum: [PAID, PENDING, FAILED, REFUNDED] }
+        reference: { type: string }
+    Payment:
+      allOf:
+        - { $ref: '#/components/schemas/PaymentInput' }
+        - type: object
+          required: [id, paidAt]
+          properties:
+            id: { type: string, format: uuid }
+            paidAt: { type: string, format: date-time, nullable: true }
+    PaymentPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Payment' }
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+    MediaAsset:
+      type: object
+      required: [id, type, title, url, mimeType]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string, enum: [IMAGE, VIDEO, MODEL_3D] }
+        title: { type: string }
+        url: { type: string, format: uri, description: URL contrôlée par GymFlow, idéalement signée et temporaire }
+        thumbnailUrl: { type: string, format: uri }
+        mimeType: { type: string, example: model/gltf-binary }
+        altText: { type: string, description: Texte alternatif pour les images }
+        durationSeconds: { type: integer, description: Vidéo uniquement }
+        published: { type: boolean }
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: VALIDATION_ERROR }
+        message: { type: string }
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+        traceId: { type: string }
