@@ -23,6 +23,9 @@ security:
 paths:
   /auth/login:
     post:
+      servers:
+        - url: http://localhost:8080/api
+          description: Préfixe utilisé par authService (axios baseURL + /auth/login)
       tags: [Authentification]
       summary: Ouvrir une session
       security: []
@@ -46,6 +49,9 @@ paths:
         '422': { $ref: '#/components/responses/ValidationError' }
   /auth/me:
     get:
+      servers:
+        - url: http://localhost:8080/api
+          description: Préfixe utilisé par authService (axios baseURL + /auth/me)
       tags: [Authentification]
       summary: Obtenir l'utilisateur connecté
       responses:
@@ -55,6 +61,28 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/User' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/register:
+    post:
+      servers:
+        - url: http://localhost:8080/api
+          description: Préfixe utilisé par authService (axios baseURL + /auth/register)
+      tags: [Authentification]
+      summary: Créer un compte adhérent
+      description: Le Frontend envoie uniquement email et password et attend un JWT plus l'utilisateur. Le Frontend accepte tout statut HTTP 2xx; le statut précis reste à confirmer par le Backend.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AuthCredentials' }
+      responses:
+        '2XX':
+          description: Compte créé et session authentifiée (statut exact à confirmer)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginResponse' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
   /dashboard/stats:
     get:
       tags: [Tableau de bord]
@@ -87,6 +115,9 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/Location' }
   /members:
+    servers:
+      - url: http://localhost:8080/api
+        description: Préfixe utilisé par apiMembersService (axios baseURL + /members)
     get:
       tags: [Membres]
       summary: Rechercher et paginer les membres
@@ -123,6 +154,9 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
   /members/{memberId}:
+    servers:
+      - url: http://localhost:8080/api
+        description: Préfixe utilisé par apiMembersService (axios baseURL + /members/{memberId})
     parameters:
       - { $ref: '#/components/parameters/MemberId' }
     get:
@@ -151,6 +185,32 @@ paths:
               schema: { $ref: '#/components/schemas/Member' }
         '404': { $ref: '#/components/responses/NotFound' }
         '422': { $ref: '#/components/responses/ValidationError' }
+  /members/{memberId}/link-account:
+    servers:
+      - url: http://localhost:8080/api
+        description: Préfixe utilisé par memberAccountApiService
+    parameters:
+      - { $ref: '#/components/parameters/MemberId' }
+    post:
+      tags: [Membres]
+      summary: Associer un compte utilisateur à un dossier membre
+      description: Le Frontend appelle cet endpoint depuis la page détail membre, disponible sous la zone ADMIN. Le statut de succès précis et la politique Backend de correspondance email restent à confirmer.
+      x-required-roles: [ADMIN]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '2XX':
+          description: Membre après association; statut précis à confirmer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Member' }
   /plans:
     get:
       tags: [Abonnements]
@@ -202,7 +262,9 @@ paths:
   /classes:
     get:
       tags: [Planning]
-      summary: Lister les types de cours
+      summary: Lister le catalogue des cours
+      description: Accessible à ADMIN, COACH et ADHERENT; requis aussi pour le sélecteur de cours Staff et le libellé de détail côté Frontend.
+      x-required-roles: [ADMIN, COACH, ADHERENT]
       parameters:
         - { $ref: '#/components/parameters/LocationId' }
       responses:
@@ -213,31 +275,94 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ClassType' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Planning]
+      summary: Créer une définition de cours
+      description: ADMIN et COACH uniquement.
+      x-required-roles: [ADMIN, COACH]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassTypeInput' }
+      responses:
+        '201':
+          description: Cours créé
+          headers:
+            Location:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassType' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /classes/{classId}:
+    parameters:
+      - { $ref: '#/components/parameters/ClassId' }
+    put:
+      tags: [Planning]
+      summary: Modifier une définition de cours
+      description: ADMIN et COACH uniquement.
+      x-required-roles: [ADMIN, COACH]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassTypeInput' }
+      responses:
+        '200':
+          description: Cours modifié
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassType' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Planning]
+      summary: Supprimer une définition de cours
+      description: ADMIN et COACH uniquement. Un cours utilisé par une séance ne peut pas être supprimé.
+      x-required-roles: [ADMIN, COACH]
+      responses:
+        '204': { description: Cours supprimé }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /sessions:
     get:
       tags: [Planning]
-      summary: Consulter les séances entre deux dates
+      summary: Consulter le planning d'une semaine
+      description: weekOf must be the Monday date in the club's configured timezone. Results are ordered by startsAt.
+      x-required-roles: [ADMIN, COACH, ADHERENT]
       parameters:
         - { $ref: '#/components/parameters/LocationId' }
         - in: query
-          name: from
+          name: weekOf
           required: true
-          schema: { type: string, format: date-time }
-        - in: query
-          name: to
-          required: true
-          schema: { type: string, format: date-time }
+          description: Monday date (YYYY-MM-DD) for the requested week.
+          schema: { type: string, format: date }
       responses:
         '200':
-          description: Séances planifiées
+          description: Séances planifiées avec disponibilité et réservation de l'utilisateur courant
           content:
             application/json:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/ClassSession' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
     post:
       tags: [Planning]
       summary: Créer une séance
+      description: ADMIN and COACH only. COACH may create sessions assigned to their own coach identity.
+      x-required-roles: [ADMIN, COACH]
       requestBody:
         required: true
         content:
@@ -246,11 +371,70 @@ paths:
       responses:
         '201':
           description: Séance créée
+          headers:
+            Location:
+              schema: { type: string }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ClassSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
+  /sessions/{sessionId}:
+    parameters:
+      - { $ref: '#/components/parameters/SessionId' }
+    get:
+      tags: [Planning]
+      summary: Consulter le détail d'une séance
+      x-required-roles: [ADMIN, COACH, ADHERENT]
+      responses:
+        '200':
+          description: Détail et disponibilité actualisée
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Planning]
+      summary: Modifier une séance planifiée
+      description: ADMIN may update any session. COACH may update only their own session and may not assign it to another coach. Existing bookings are retained; capacity cannot be reduced below active booked seats.
+      x-required-roles: [ADMIN, COACH]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClassSessionInput' }
+      responses:
+        '200':
+          description: Séance modifiée; les réservations existantes restent liées
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassSession' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+    delete:
+      tags: [Planning]
+      summary: Annuler une séance planifiée
+      description: Soft cancellation only. Retain the session and booking history; mark active BOOKED/WAITLISTED bookings CANCELLED with cancellationReason SESSION_CANCELLED. Repeated cancellation is idempotent.
+      x-required-roles: [ADMIN, COACH]
+      responses:
+        '200':
+          description: Séance annulée; availableSeats is zero. bookedSeats may still count retained CHECKED_IN rows.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ClassSession' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /sessions/{sessionId}/bookings:
     parameters:
       - in: path
@@ -259,7 +443,9 @@ paths:
         schema: { type: string, format: uuid }
     get:
       tags: [Réservations]
-      summary: Lister les réservations d'une séance (staff)
+      summary: Lister les réservations d'une séance (ADMIN/COACH)
+      description: ADMIN sees all bookings for the session; COACH only when the session belongs to them.
+      x-required-roles: [ADMIN, COACH]
       responses:
         '200':
           description: Réservations
@@ -268,16 +454,55 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Booking' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
     post:
       tags: [Réservations]
       summary: Réserver une place pour le membre connecté
+      description: ADHERENT only. Member identity comes from the authenticated principal. No waitlist entry is created.
+      x-required-roles: [ADHERENT]
       responses:
         '201':
           description: Réservation confirmée
+          headers:
+            Location:
+              schema: { type: string }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Booking' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+  /bookings:
+    get:
+      tags: [Réservations]
+      summary: Lister les réservations selon le rôle
+      description: ADMIN sees all/filterable bookings; COACH sees bookings on their sessions; ADHERENT sees only their own.
+      x-required-roles: [ADMIN, COACH, ADHERENT]
+      parameters:
+        - in: query
+          name: sessionId
+          schema: { type: string, format: uuid }
+        - in: query
+          name: classId
+          schema: { type: string, format: uuid }
+        - in: query
+          name: weekOf
+          description: Monday date (YYYY-MM-DD).
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Réservations dans le périmètre autorisé
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Booking' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /bookings/{bookingId}:
     parameters:
       - in: path
@@ -286,9 +511,13 @@ paths:
         schema: { type: string, format: uuid }
     delete:
       tags: [Réservations]
-      summary: Annuler une réservation selon la politique du club
+      summary: Annuler une réservation selon le rôle et la politique du club
+      description: ADHERENT may cancel their own booking; ADMIN any booking; COACH a booking in their session. Cancellation frees a seat. No waitlist promotion occurs.
+      x-required-roles: [ADMIN, COACH, ADHERENT]
       responses:
         '204': { description: Réservation annulée }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
   /payments:
@@ -362,6 +591,16 @@ components:
       name: memberId
       required: true
       schema: { type: string, format: uuid }
+    ClassId:
+      in: path
+      name: classId
+      required: true
+      schema: { type: string, format: uuid }
+    SessionId:
+      in: path
+      name: sessionId
+      required: true
+      schema: { type: string, format: uuid }
   responses:
     Unauthorized:
       description: Authentification absente ou expirée
@@ -370,6 +609,11 @@ components:
           schema: { $ref: '#/components/schemas/ApiError' }
     NotFound:
       description: Ressource introuvable
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Forbidden:
+      description: Utilisateur authentifié sans permission ou abonnement actif requis
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
@@ -384,25 +628,27 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
+    AuthCredentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password, minLength: 8 }
     LoginResponse:
       type: object
-      required: [accessToken, tokenType, expiresIn, user]
+      required: [token, id, email, role]
       properties:
-        accessToken: { type: string }
-        tokenType: { type: string, example: Bearer }
-        expiresIn: { type: integer, description: Durée en secondes }
-        user: { $ref: '#/components/schemas/User' }
+        token: { type: string, description: JWT; Frontend sends it as Authorization Bearer token }
+        id: { type: integer, description: Numeric user ID required by the current Frontend auth parser }
+        email: { type: string, format: email }
+        role: { type: string, enum: [ADMIN, COACH, ADHERENT] }
     User:
       type: object
-      required: [id, name, email, role]
+      required: [id, email, role]
       properties:
-        id: { type: string, format: uuid }
-        name: { type: string }
+        id: { type: integer, description: Numeric user ID required by the current Frontend auth parser }
         email: { type: string, format: email }
-        role: { type: string, enum: [ADMIN, MANAGER, COACH, RECEPTION, MEMBER] }
-        locationIds:
-          type: array
-          items: { type: string, format: uuid }
+        role: { type: string, enum: [ADMIN, COACH, ADHERENT] }
     Location:
       type: object
       required: [id, name, city, timezone]
@@ -424,7 +670,6 @@ components:
         birthDate: { type: string, format: date, nullable: true }
         locationId: { type: string, format: uuid }
         status: { type: string, enum: [ACTIVE, INACTIVE, LEAD], default: LEAD }
-        avatarUrl: { type: string, format: uri, nullable: true }
     Member:
       allOf:
         - { $ref: '#/components/schemas/MemberInput' }
@@ -433,6 +678,7 @@ components:
           properties:
             id: { type: string, format: uuid }
             createdAt: { type: string, format: date-time }
+            accountLinked: { type: boolean, description: Used by the current member detail UI to show account-linking state }
     MemberPatch:
       type: object
       minProperties: 1
@@ -444,7 +690,6 @@ components:
         birthDate: { type: string, format: date, nullable: true }
         locationId: { type: string, format: uuid }
         status: { type: string, enum: [ACTIVE, INACTIVE, LEAD] }
-        avatarUrl: { type: string, format: uri, nullable: true }
     MemberPage:
       type: object
       required: [items, page, pageSize, total]
@@ -499,6 +744,16 @@ components:
         durationMinutes: { type: integer }
         level: { type: string, enum: [BEGINNER, INTERMEDIATE, ADVANCED, ALL_LEVELS] }
         imageUrl: { type: string, format: uri }
+        category: { type: string, enum: [CARDIO, STRENGTH, MIND_BODY, COMBAT, AQUATIC] }
+    ClassTypeInput:
+      type: object
+      required: [name, durationMinutes]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        category: { type: string, enum: [CARDIO, STRENGTH, MIND_BODY, COMBAT, AQUATIC] }
+        description: { type: string, maxLength: 2000 }
+        durationMinutes: { type: integer, minimum: 1, maximum: 600 }
+        level: { type: string, enum: [BEGINNER, INTERMEDIATE, ADVANCED, ALL_LEVELS] }
     ClassSessionInput:
       type: object
       required: [classId, locationId, coachId, startsAt, endsAt, capacity]
@@ -514,19 +769,36 @@ components:
       allOf:
         - { $ref: '#/components/schemas/ClassSessionInput' }
         - type: object
-          required: [id, bookedCount]
+          required: [id, courseTitle, coachName, bookedSeats, availableSeats, myReservationStatus]
           properties:
             id: { type: string, format: uuid }
-            bookedCount: { type: integer }
+            courseTitle: { type: string }
+            coachName: { type: string }
+            bookedSeats: { type: integer, minimum: 0, description: Count of BOOKED and CHECKED_IN reservations }
+            availableSeats: { type: integer, minimum: 0, description: For SCHEDULED max(0, capacity - bookedSeats); for CANCELLED or COMPLETED zero. }
+            myReservationStatus:
+              type: string
+              nullable: true
+              enum: [BOOKED, WAITLISTED, CANCELLED, CHECKED_IN, NO_SHOW]
+              description: Null means no reservation; personalized for the authenticated adherent.
             status: { type: string, enum: [SCHEDULED, CANCELLED, COMPLETED] }
     Booking:
       type: object
-      required: [id, sessionId, memberId, status, createdAt]
+      required: [id, sessionId, courseTitle, startsAt, endsAt, memberId, status, createdAt]
       properties:
         id: { type: string, format: uuid }
         sessionId: { type: string, format: uuid }
+        courseTitle: { type: string }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
         memberId: { type: string, format: uuid }
+        memberDisplayName: { type: string, description: Minimal display name; no contact details }
         status: { type: string, enum: [BOOKED, WAITLISTED, CANCELLED, CHECKED_IN, NO_SHOW] }
+        cancellationReason:
+          type: string
+          nullable: true
+          enum: [MEMBER_CANCELLED, SESSION_CANCELLED]
+          description: Present for cancelled bookings; booking history is retained.
         createdAt: { type: string, format: date-time }
     PaymentInput:
       type: object
@@ -574,7 +846,10 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: { type: string, example: VALIDATION_ERROR }
+        code:
+          type: string
+          example: SESSION_FULL
+          enum: [VALIDATION_ERROR, SUBSCRIPTION_REQUIRED, SESSION_FULL, ALREADY_RESERVED, SESSION_CANCELLED, SESSION_NOT_BOOKABLE, BOOKING_NOT_CANCELLABLE, CAPACITY_BELOW_BOOKED, SESSION_SCHEDULE_CONFLICT, SESSION_OUT_OF_SCOPE, RELATED_RESOURCE_NOT_FOUND, COURSE_ALREADY_EXISTS, COURSE_IN_USE, NOT_FOUND, FORBIDDEN, UNAUTHORIZED]
         message: { type: string }
         details:
           type: array
