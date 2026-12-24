@@ -1,0 +1,441 @@
+openapi: 3.1.0
+info:
+  title: GymFlow Sprint 3 API
+  version: 1.0.0
+  description: Course catalogue, weekly session schedule, and reservation endpoints.
+servers:
+  - url: http://localhost:8080/api/v1
+security:
+  - bearerAuth: []
+paths:
+  /classes:
+    get:
+      operationId: getClasses
+      summary: List the reusable course catalogue
+      description: Available to ADMIN, COACH, and ADHERENT.
+      x-roles: [ADMIN, COACH, ADHERENT]
+      responses:
+        '200':
+          description: Course catalogue
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Course'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: createClass
+      summary: Create a course
+      description: Restricted to ADMIN and COACH.
+      x-roles: [ADMIN, COACH]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+      responses:
+        '201':
+          description: Course created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /classes/{classId}:
+    parameters:
+      - $ref: '#/components/parameters/ClassId'
+    put:
+      operationId: updateClass
+      summary: Replace a course
+      description: Restricted to ADMIN and COACH.
+      x-roles: [ADMIN, COACH]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CourseInput'
+      responses:
+        '200':
+          description: Course updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Course'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteClass
+      summary: Delete a course
+      description: Restricted to ADMIN and COACH. A course referenced by sessions cannot be deleted.
+      x-roles: [ADMIN, COACH]
+      responses:
+        '204':
+          description: Course deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /sessions:
+    get:
+      operationId: getWeeklySessions
+      summary: Get sessions in a Monday-based week
+      description: >-
+        Available to ADMIN, COACH, and ADHERENT. weekOf is required and must be a Monday.
+        The range is weekOf 00:00 inclusive through the following Monday 00:00 exclusive.
+        The backend currently uses UTC because no club timezone is configured.
+      x-roles: [ADMIN, COACH, ADHERENT]
+      parameters:
+        - name: weekOf
+          in: query
+          required: true
+          description: Monday in YYYY-MM-DD format.
+          schema:
+            type: string
+            format: date
+        - name: locationId
+          in: query
+          required: false
+          description: Exact opaque location identifier stored on the scheduled session.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Sessions ordered by startsAt ascending
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Session'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /sessions/{sessionId}:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    get:
+      operationId: getSessionDetails
+      summary: Get session details and current seat counts
+      description: Available to ADMIN, COACH, and ADHERENT; myReservationStatus is personalized for ADHERENT.
+      x-roles: [ADMIN, COACH, ADHERENT]
+      responses:
+        '200':
+          description: Session details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /sessions/{sessionId}/bookings:
+    parameters:
+      - $ref: '#/components/parameters/SessionId'
+    post:
+      operationId: createBooking
+      summary: Reserve a session for the authenticated member
+      description: >-
+        ADHERENT only. Member identity is derived from the authenticated account; no memberId is accepted.
+        Capacity is checked atomically. An active subscription is required.
+      x-roles: [ADHERENT]
+      responses:
+        '201':
+          description: Reservation created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Booking'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /bookings:
+    get:
+      operationId: getBookings
+      summary: List reservations in the authenticated user's scope
+      description: >-
+        ADMIN can list all bookings, COACH only bookings for sessions assigned to that coach,
+        and ADHERENT only their own bookings (other filters are ignored for ADHERENT).
+        Results are ordered by session start time and then creation time.
+      x-roles: [ADMIN, COACH, ADHERENT]
+      parameters:
+        - name: sessionId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: classId
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: weekOf
+          in: query
+          required: false
+          description: Optional Monday in YYYY-MM-DD format; ignored for ADHERENT.
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Scoped reservations, without member contact or birth-date data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Booking'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /bookings/{bookingId}:
+    parameters:
+      - name: bookingId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      operationId: cancelBookingById
+      summary: Cancel a reservation
+      description: >-
+        ADHERENT can cancel their own booking, ADMIN any booking, and COACH bookings for their sessions.
+        Cancellation releases the seat. Checked-in and no-show bookings cannot be cancelled.
+      x-roles: [ADMIN, COACH, ADHERENT]
+      responses:
+        '204':
+          description: Reservation cancelled
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    ClassId:
+      name: classId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    SessionId:
+      name: sessionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    BadRequest:
+      description: Invalid request or validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Unauthorized:
+      description: JWT authentication is required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Forbidden:
+      description: Role, subscription, or ownership restriction
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Requested course, session, or booking does not exist
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Business-rule conflict (including COURSE_IN_USE, SESSION_FULL, and ALREADY_RESERVED)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    Course:
+      type: object
+      required: [id, name, durationMinutes]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        category:
+          $ref: '#/components/schemas/CourseCategory'
+        description:
+          type: [string, 'null']
+        durationMinutes:
+          type: integer
+          minimum: 1
+        level:
+          $ref: '#/components/schemas/CourseLevel'
+    CourseInput:
+      type: object
+      required: [name, durationMinutes]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        category:
+          $ref: '#/components/schemas/CourseCategory'
+        description:
+          type: [string, 'null']
+        durationMinutes:
+          type: integer
+        level:
+          $ref: '#/components/schemas/CourseLevel'
+    CourseCategory:
+      type: [string, 'null']
+      enum: [CARDIO, STRENGTH, MIND_BODY, COMBAT, AQUATIC, null]
+    CourseLevel:
+      type: [string, 'null']
+      enum: [BEGINNER, INTERMEDIATE, ADVANCED, ALL_LEVELS, null]
+    Session:
+      type: object
+      required: [id, classId, courseTitle, coachId, coachName, locationId, startsAt, endsAt, capacity, bookedSeats, availableSeats, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        classId:
+          type: string
+          format: uuid
+        courseTitle:
+          type: string
+        coachId:
+          type: string
+          format: uuid
+        coachName:
+          type: string
+        locationId:
+          type: string
+        room:
+          type: [string, 'null']
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        capacity:
+          type: integer
+        bookedSeats:
+          type: integer
+          format: int64
+        availableSeats:
+          type: integer
+        status:
+          type: string
+          enum: [SCHEDULED, CANCELLED, COMPLETED]
+        myReservationStatus:
+          oneOf:
+            - $ref: '#/components/schemas/BookingStatus'
+            - type: 'null'
+    Booking:
+      type: object
+      required: [id, sessionId, courseTitle, startsAt, endsAt, memberId, status, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        sessionId:
+          type: string
+          format: uuid
+        courseTitle:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        memberId:
+          type: string
+          format: uuid
+        memberDisplayName:
+          type: [string, 'null']
+        status:
+          $ref: '#/components/schemas/BookingStatus'
+        createdAt:
+          type: string
+          format: date-time
+    BookingStatus:
+      type: string
+      enum: [BOOKED, WAITLISTED, CANCELLED, CHECKED_IN, NO_SHOW]
+    ApiError:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - COURSE_NOT_FOUND
+            - COURSE_IN_USE
+            - INVALID_WEEK_START
+            - SESSION_NOT_FOUND
+            - MEMBER_NOT_FOUND
+            - SUBSCRIPTION_REQUIRED
+            - SESSION_FULL
+            - ALREADY_RESERVED
+            - SESSION_CANCELLED
+            - SESSION_NOT_BOOKABLE
+            - BOOKING_NOT_FOUND
+            - FORBIDDEN
+            - BOOKING_NOT_CANCELLABLE
+            - INVALID_FILTER
+            - VALIDATION_ERROR
+            - INVALID_REQUEST
+            - UNAUTHORIZED
+            - REQUEST_FAILED
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: string
+        traceId:
+          type: [string, 'null']

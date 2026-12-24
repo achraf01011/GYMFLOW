@@ -5,6 +5,7 @@ import com.gymflow.backend.security.RestAuthenticationEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -16,6 +17,7 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 
 @Configuration
@@ -73,6 +75,12 @@ public class SecurityConfig {
                 )
                 .exceptionHandling(exception ->
                         exception.authenticationEntryPoint(authenticationEntryPoint)
+                                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                                    response.getWriter().write(
+                                            "{\"code\":\"FORBIDDEN\",\"message\":\"You do not have permission to access this resource.\",\"details\":[]}");
+                                })
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
@@ -91,6 +99,32 @@ public class SecurityConfig {
                                 "/api/members",
                                 "/api/members/**"
                         ).hasAnyRole("ADMIN", "COACH")
+
+                        .requestMatchers(HttpMethod.GET, "/api/v1/classes")
+                        .hasAnyRole("ADMIN", "COACH", "ADHERENT")
+
+                        .requestMatchers(
+                                HttpMethod.POST, "/api/v1/classes", "/api/v1/classes/**")
+                        .hasAnyRole("ADMIN", "COACH")
+
+                        .requestMatchers(
+                                HttpMethod.PUT, "/api/v1/classes/**")
+                        .hasAnyRole("ADMIN", "COACH")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE, "/api/v1/classes/**")
+                        .hasAnyRole("ADMIN", "COACH")
+
+                        .requestMatchers(
+                                HttpMethod.GET, "/api/v1/sessions", "/api/v1/sessions/**",
+                                "/api/v1/bookings")
+                        .hasAnyRole("ADMIN", "COACH", "ADHERENT")
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/sessions/*/bookings")
+                        .hasRole("ADHERENT")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/bookings/**")
+                        .hasAnyRole("ADMIN", "COACH", "ADHERENT")
 
                         .anyRequest().authenticated()
                 )
