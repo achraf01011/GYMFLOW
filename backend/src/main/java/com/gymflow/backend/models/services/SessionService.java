@@ -248,6 +248,10 @@ public class SessionService {
                 .orElse(null);
     }
 
+    private static String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+    }
+
     static LocalDate parseMonday(String weekOf) {
         try {
             LocalDate date = LocalDate.parse(weekOf);

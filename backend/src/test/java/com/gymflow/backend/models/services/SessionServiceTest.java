@@ -140,6 +140,7 @@ class SessionServiceTest {
     void rejectsCapacityBelowActiveBookings() {
         ScheduledSession session = session(5);
         when(sessionRepository.findByIdForUpdate(session.getId())).thenReturn(Optional.of(session));
+        when(sessionRepository.findAll()).thenReturn(List.of(session));
         when(bookingRepository.countBySessionIdAndStatusIn(eq(session.getId()), any())).thenReturn(4L);
         var request = new com.gymflow.backend.api.dto.request.SessionWriteRequest(
                 session.getCourse().getId(), session.getCoachId(), session.getCoachEmail(), session.getCoachName(),

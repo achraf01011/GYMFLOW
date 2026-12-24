@@ -2,6 +2,18 @@
 
 All notable changes to GymFlow are documented here. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-24
+
+### Added
+
+- Course management for coaches and administrators, including course catalogue, creation, updates, and deletion.
+- Session planning and weekly schedule views, with coach, location, and capacity details.
+- Member reservations with subscription checks, duplicate-booking prevention, capacity protection, booking lists, and cancellation.
+
+### Fixed
+
+- Coach email normalization in session assignment and ownership checks.
+
 ## [0.2.0] - 2026-12-17
 
 ### Added
