@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { RevealOnScroll, TiltCard } from '@/features/auth/components/MotionKit';
 
 const titles: Record<DomainCollection, string> = {
-  users: 'Comptes', coaches: 'Coachs', plans: 'Offres d’abonnement', subscriptions: 'Abonnements', payments: 'Paiements', classes: 'Cours collectifs', sessions: 'Planning des séances', reservations: 'Réservations', progressRecords: 'Suivi des progrès', accessLogs: 'Contrôle d’accès',
+  users: 'Comptes', members: 'Membres', coaches: 'Coachs', plans: 'Offres d’abonnement', subscriptions: 'Abonnements', payments: 'Paiements', classes: 'Cours collectifs', sessions: 'Planning des séances', reservations: 'Réservations', progressRecords: 'Suivi des progrès', accessLogs: 'Contrôle d’accès',
 };
 const labels: Record<string, string> = { id: 'Référence', name: 'Nom', email: 'E-mail', status: 'Statut', role: 'Rôle', price: 'Prix', amount: 'Montant', category: 'Catégorie', startsAt: 'Début', endsAt: 'Fin', startDate: 'Début', endDate: 'Échéance', method: 'Mode', recordedAt: 'Date', weightKg: 'Poids (kg)', waistCm: 'Tour de taille (cm)', bodyFatPercent: 'Masse grasse (%)', capacity: 'Capacité', room: 'Salle', active: 'Actif', durationDays: 'Durée (jours)' };
 const money = new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD', maximumFractionDigits: 0 });

@@ -15,8 +15,10 @@ export interface Member {
   locationId: string;
   status: MemberStatus;
   birthDate?: string | null;
+  /** Used only by the preserved Mock Adapter; the Backend contract has no avatar field. */
   avatarUrl?: string | null;
   createdAt: string;
+  accountLinked?: boolean;
 }
 
 export interface MemberInput {
@@ -27,6 +29,7 @@ export interface MemberInput {
   locationId: string;
   status?: MemberStatus;
   birthDate?: string | null;
+  /** Used only by the preserved Mock Adapter; omitted from API requests. */
   avatarUrl?: string | null;
 }
 

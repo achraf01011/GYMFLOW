@@ -2,7 +2,6 @@ import { axiosInstance } from '@/services/axiosInstance';
 import type { Member, MemberId, MemberInput, MemberPage, MemberPatch } from '../types/member';
 import type { MembersService } from './membersService.types';
 
-/** Uses the current OpenAPI proposal; the Spring Boot implementation is pending. */
 export const apiMembersService: MembersService = {
   async listMembers(filters) {
     const response = await axiosInstance.get<MemberPage>('/members', { params: filters });
@@ -15,12 +14,16 @@ export const apiMembersService: MembersService = {
   },
 
   async createMember(input: MemberInput) {
-    const response = await axiosInstance.post<Member>('/members', input);
+    const backendInput = { ...input };
+    delete backendInput.avatarUrl;
+    const response = await axiosInstance.post<Member>('/members', backendInput);
     return response.data;
   },
 
   async updateMember(id: MemberId, input: MemberPatch) {
-    const response = await axiosInstance.patch<Member>(`/members/${encodeURIComponent(id)}`, input);
+    const backendInput = { ...input };
+    delete backendInput.avatarUrl;
+    const response = await axiosInstance.patch<Member>(`/members/${encodeURIComponent(id)}`, backendInput);
     return response.data;
   },
 
@@ -30,4 +33,5 @@ export const apiMembersService: MembersService = {
     });
     return response.data;
   },
+
 };

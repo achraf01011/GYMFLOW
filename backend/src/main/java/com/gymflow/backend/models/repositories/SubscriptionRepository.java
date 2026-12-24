@@ -15,4 +15,6 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, UUID
 
     boolean existsByMemberIdAndStatusAndStartDateLessThanEqualAndEndDateGreaterThanEqual(
             UUID memberId, SubscriptionStatus status, LocalDate startDate, LocalDate endDate);
+
+    List<Subscription> findByMemberIdOrderByStartDateDesc(UUID memberId);
 }

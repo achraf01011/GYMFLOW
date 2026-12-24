@@ -1,0 +1,11 @@
+# Changelog
+
+All notable changes to GymFlow are documented here. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [0.2.0] - 2026-12-17
+
+### Added
+
+- Initial member management workflows: create, search, filter, view and update member records, with optional account linking.
+- Subscription plan catalog and subscription workflows: create and list subscriptions, and view a member's current subscription.
+- Payment record entry and paginated history, including an optional link between a payment and a subscription.

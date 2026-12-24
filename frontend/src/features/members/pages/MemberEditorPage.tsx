@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MemberForm } from '../components/MemberForm';
 import { useCreateMember, useMember, useUpdateMember } from '../hooks/useMembers';
 import type { MemberInput } from '../types/member';
+import { apiErrorMessage } from '@/features/shared/utils/apiErrorMessage';
 
 export function MemberEditorPage() {
   const { memberId } = useParams<{ memberId: string }>();
@@ -54,7 +55,7 @@ export function MemberEditorPage() {
 
       <section className="rounded-xl border border-border bg-white p-5 shadow-sm md:p-7">
         <MemberForm
-          errorMessage={activeMutation.error instanceof Error ? activeMutation.error.message : undefined}
+          errorMessage={activeMutation.isError ? apiErrorMessage(activeMutation.error, 'L’enregistrement a échoué.') : undefined}
           isSubmitting={activeMutation.isPending}
           member={memberQuery.data}
           onSubmit={handleSubmit}

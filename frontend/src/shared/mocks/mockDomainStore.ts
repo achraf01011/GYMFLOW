@@ -2,6 +2,8 @@ import type { AccessLog } from '@/features/access-control/types/accessLog';
 import { mockAccessLogs } from '@/features/access-control/mocks/accessLogs';
 import type { MockUser } from '@/features/auth/mocks/users';
 import { mockUsers } from '@/features/auth/mocks/users';
+import type { Member } from '@/features/members/types/member';
+import { seedMembers } from '@/features/members/mocks/members';
 import type { FitnessClass } from '@/features/classes/types/fitnessClass';
 import { mockFitnessClasses } from '@/features/classes/mocks/fitnessClasses';
 import type { Coach } from '@/features/coaches/types/coach';
@@ -22,6 +24,7 @@ import { dataMode } from '@/shared/config/dataMode';
 
 export interface MockDomainCollections {
   users: MockUser;
+  members: Member;
   coaches: Coach;
   plans: SubscriptionPlan;
   subscriptions: Subscription;
@@ -38,6 +41,7 @@ type Store = { [K in CollectionName]: MockDomainCollections[K][] };
 
 const store: Store = {
   users: mockUsers.map((record) => ({ ...record })),
+  members: seedMembers.map((record) => ({ ...record })),
   coaches: mockCoaches.map((record) => ({ ...record, specialties: [...record.specialties] })),
   plans: mockSubscriptionPlans.map((record) => ({ ...record, features: [...record.features] })),
   subscriptions: mockSubscriptions.map((record) => ({ ...record })),
@@ -95,4 +99,13 @@ export function updateMockRecord<K extends CollectionName>(
   const updated = { ...current, ...patch } as MockDomainCollections[K];
   store[collection] = records.map((record) => (record.id === id ? updated : record)) as Store[K];
   return { ...updated };
+}
+
+export function deleteMockRecord<K extends CollectionName>(collection: K, id: string): MockDomainCollections[K] {
+  requireMockMode();
+  const records = store[collection] as MockDomainCollections[K][];
+  const record = records.find((candidate) => candidate.id === id);
+  if (!record) throw new Error(`Enregistrement introuvable: ${id}`);
+  store[collection] = records.filter((candidate) => candidate.id !== id) as Store[K];
+  return { ...record };
 }

@@ -13,6 +13,7 @@ import com.gymflow.backend.models.services.SessionService;
 import com.gymflow.backend.security.CustomUserDetailsService;
 import com.gymflow.backend.security.JwtAuthenticationFilter;
 import com.gymflow.backend.security.JwtService;
+import com.gymflow.backend.security.RestAccessDeniedHandler;
 import com.gymflow.backend.security.RestAuthenticationEntryPoint;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,6 +48,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import({
         com.gymflow.backend.config.SecurityConfig.class,
         JwtAuthenticationFilter.class,
+        RestAccessDeniedHandler.class,
         RestAuthenticationEntryPoint.class
 })
 class SprintThreeControllerTest {

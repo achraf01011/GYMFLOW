@@ -4,6 +4,7 @@ import { useMembers } from '../hooks/useMembers';
 import type { MemberFilters, MemberStatus } from '../types/member';
 import { MemberStatusBadge } from '../components/MemberStatusBadge';
 import { RevealOnScroll } from '@/features/auth/components/MotionKit';
+import { apiErrorMessage } from '@/features/shared/utils/apiErrorMessage';
 
 const pageSize = 8;
 
@@ -57,7 +58,7 @@ export function MembersPage() {
               setSearch(event.target.value);
               setPage(1);
             }}
-            placeholder="Nom, e-mail ou téléphone"
+            placeholder="Nom ou e-mail"
             type="search"
             value={search}
           />
@@ -85,7 +86,7 @@ export function MembersPage() {
         ) : membersQuery.isError ? (
           <div className="p-6" role="alert">
             <p className="font-medium text-red-700">Impossible de charger les membres.</p>
-            <p className="mt-1 text-sm text-gym-secondary">{membersQuery.error.message}</p>
+            <p className="mt-1 text-sm text-gym-secondary">{apiErrorMessage(membersQuery.error, 'Le chargement a échoué.')}</p>
             <button className="mt-4 text-sm font-semibold text-gym-red" onClick={() => void membersQuery.refetch()}>
               Réessayer
             </button>
@@ -103,6 +104,8 @@ export function MembersPage() {
                   <tr>
                     <th className="px-5 py-3 font-medium">Membre</th>
                     <th className="px-5 py-3 font-medium">Téléphone</th>
+                    <th className="px-5 py-3 font-medium">Club</th>
+                    <th className="px-5 py-3 font-medium">Naissance</th>
                     <th className="px-5 py-3 font-medium">Statut</th>
                     <th className="px-5 py-3 font-medium">Inscription</th>
                     <th className="px-5 py-3"><span className="sr-only">Actions</span></th>
@@ -119,6 +122,8 @@ export function MembersPage() {
                         </div></div>
                       </td>
                       <td className="px-5 py-4 text-gym-secondary">{member.phone}</td>
+                      <td className="px-5 py-4 text-gym-secondary">{member.locationId}</td>
+                      <td className="px-5 py-4 text-gym-secondary">{member.birthDate ? new Intl.DateTimeFormat('fr-MA', { dateStyle: 'medium' }).format(new Date(`${member.birthDate}T00:00:00`)) : '—'}</td>
                       <td className="px-5 py-4"><MemberStatusBadge status={member.status} /></td>
                       <td className="px-5 py-4 text-gym-secondary">
                         {new Intl.DateTimeFormat('fr-MA', { dateStyle: 'medium' }).format(new Date(member.createdAt))}
