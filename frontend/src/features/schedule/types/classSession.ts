@@ -17,4 +17,7 @@ export interface ClassSession {
   status: ClassSessionStatus;
 }
 
-export type ClassSessionInput = Omit<ClassSession, 'id' | 'courseTitle' | 'coachName' | 'bookedSeats' | 'availableSeats' | 'myReservationStatus' | 'status'>;
+export type ClassSessionInput = Omit<ClassSession, 'id' | 'courseTitle' | 'coachName' | 'bookedSeats' | 'availableSeats' | 'myReservationStatus' | 'status'> & {
+  coachName: string;
+  coachEmail: string;
+};

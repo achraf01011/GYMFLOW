@@ -1,6 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { DomainPage } from '@/features/shared/pages/DomainPage';
-import { dataMode } from '@/shared/config/dataMode';
 import { apiErrorMessage } from '@/features/shared/utils/apiErrorMessage';
 import { subscriptionApiService } from '../services/subscriptionApiService';
 
@@ -16,5 +14,5 @@ function ApiPlansPage() {
 }
 
 export function AdminPlansPage() {
-  return dataMode === 'mock' ? <DomainPage collection="plans" description="Formules de démonstration en mémoire." /> : <ApiPlansPage />;
+  return <ApiPlansPage />;
 }

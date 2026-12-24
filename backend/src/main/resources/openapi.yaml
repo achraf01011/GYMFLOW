@@ -130,6 +130,58 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+    post:
+      operationId: createSession
+      summary: Create a scheduled session
+      description: ADMIN or COACH. Coach assignment must refer to a persisted coach option; a coach may assign only their authenticated email.
+      x-roles: [ADMIN, COACH]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionInput'
+      responses:
+        '201':
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /sessions/management-options:
+    get:
+      operationId: getSessionManagementOptions
+      summary: List persisted coach and location choices
+      description: Returns only identifiers present in persisted session or member records. COACH is scoped to their own sessions.
+      x-roles: [ADMIN, COACH]
+      responses:
+        '200':
+          description: Persisted scheduling choices
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [coaches, locationIds]
+                properties:
+                  coaches:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, email]
+                      properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        email: { type: string, format: email }
+                  locationIds:
+                    type: array
+                    items: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /sessions/{sessionId}:
     parameters:
       - $ref: '#/components/parameters/SessionId'
@@ -149,6 +201,45 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateSession
+      summary: Update a scheduled session
+      description: ADMIN may update any session; COACH only their own. Existing booking history is retained and capacity cannot fall below booked seats.
+      x-roles: [ADMIN, COACH]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionInput'
+      responses:
+        '200':
+          description: Updated session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      operationId: cancelSession
+      summary: Soft-cancel a scheduled session
+      description: Retains the session and all booking rows as history. Does not cancel or delete bookings.
+      x-roles: [ADMIN, COACH]
+      responses:
+        '200':
+          description: Cancelled session with zero available seats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /sessions/{sessionId}/bookings:
     parameters:
       - $ref: '#/components/parameters/SessionId'
@@ -375,6 +466,19 @@ components:
           oneOf:
             - $ref: '#/components/schemas/BookingStatus'
             - type: 'null'
+    SessionInput:
+      type: object
+      required: [classId, coachId, coachName, locationId, startsAt, endsAt, capacity]
+      properties:
+        classId: { type: string, format: uuid }
+        coachId: { type: string, format: uuid }
+        coachEmail: { type: [string, 'null'], format: email, maxLength: 254 }
+        coachName: { type: string, minLength: 1, maxLength: 160 }
+        locationId: { type: string, minLength: 1, maxLength: 100 }
+        room: { type: [string, 'null'], maxLength: 100 }
+        startsAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        capacity: { type: integer, minimum: 1 }
     Booking:
       type: object
       required: [id, sessionId, courseTitle, startsAt, endsAt, memberId, status, createdAt]

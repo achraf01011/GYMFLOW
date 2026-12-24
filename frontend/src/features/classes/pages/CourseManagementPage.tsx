@@ -56,7 +56,7 @@ export function CourseManagementPage() {
   const error = courses.error;
 
   return <div className="space-y-6">
-    <header><p className="text-xs font-bold uppercase tracking-[.2em] text-gym-red">GYMFLOW · UC7</p><h1 className="mt-2 text-3xl font-bold text-gym-black">Catalogue des cours</h1><p className="mt-2 text-sm text-slate-500">Gérez les définitions réutilisables des cours collectifs.</p></header>
+    <header><h1 className="text-3xl font-bold text-gym-black">Catalogue des cours</h1><p className="mt-2 text-sm text-slate-500">Gérez les définitions réutilisables des cours collectifs.</p></header>
     <section id="course-form" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-lg font-bold">{editingId ? 'Modifier un cours' : 'Ajouter un cours'}</h2><p className="mt-1 text-sm text-slate-500">Les séances planifiées sont gérées séparément dans le planning de gestion.</p></div>{editingId && <button type="button" onClick={() => { setEditingId(null); form.reset(blank); }} className="rounded-lg border px-3 py-2 text-sm">Annuler la modification</button>}</div>
       <form className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-5" onSubmit={form.handleSubmit(submit)} noValidate>

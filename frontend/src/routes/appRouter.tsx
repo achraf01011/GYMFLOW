@@ -90,7 +90,7 @@ export const appRouter = createBrowserRouter([
   { path: '/', element: withLoading(<LandingPage />) },
   { path: '/login', element: withLoading(<LoginPage />) },
   { path: '/register', element: withLoading(<RegisterPage />) },
-  { path: '/forbidden', element: <RoutePlaceholder title="Accès non autorisé" description="Votre profil de démonstration ne permet pas d’ouvrir cet espace." /> },
+  { path: '/forbidden', element: <RoutePlaceholder title="Accès non autorisé" description="Votre compte ne dispose pas des droits nécessaires pour ouvrir cet espace." /> },
   { path: '/admin', element: <RequireRole allowedRoles={['ADMIN']} />, children: [{ element: <DashboardLayout role="ADMIN" />, children: adminChildren() }] },
   { path: '/coach', element: <RequireRole allowedRoles={['COACH']} />, children: [{ element: <DashboardLayout role="COACH" />, children: roleChildren('COACH') }] },
   { path: '/adherent', element: <RequireRole allowedRoles={['ADHERENT']} />, children: [{ element: <DashboardLayout role="ADHERENT" />, children: roleChildren('ADHERENT') }] },

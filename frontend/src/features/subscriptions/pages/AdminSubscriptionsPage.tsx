@@ -2,8 +2,6 @@ import { useForm, type SubmitHandler } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { DomainPage } from '@/features/shared/pages/DomainPage';
-import { dataMode } from '@/shared/config/dataMode';
 import { apiErrorMessage } from '@/features/shared/utils/apiErrorMessage';
 import { useAdminSubscriptionData, useCreateSubscription } from '../hooks/useAdminSubscriptions';
 
@@ -74,5 +72,5 @@ function ApiSubscriptionsPage() {
 }
 
 export function AdminSubscriptionsPage() {
-  return dataMode === 'mock' ? <DomainPage collection="subscriptions" description="Abonnements de démonstration en mémoire." /> : <ApiSubscriptionsPage />;
+  return <ApiSubscriptionsPage />;
 }

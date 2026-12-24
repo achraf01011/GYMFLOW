@@ -1,8 +1,6 @@
-import { dataMode } from '@/shared/config/dataMode';
 import { apiMembersService } from './apiMembersService';
-import { mockMembersService } from './mockMembersService';
 
-export const membersService = dataMode === 'mock' ? mockMembersService : apiMembersService;
+export const membersService = apiMembersService;
 
 // Compatibility with the earlier service API while new pages use pagination.
 export const memberService = {

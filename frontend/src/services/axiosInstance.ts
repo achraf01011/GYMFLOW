@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { dataMode } from '@/shared/config/dataMode';
 import { clearAuthToken, getAuthToken } from '@/features/auth/services/authTokenStorage';
 
 export const AUTH_UNAUTHORIZED_EVENT = 'gymflow:unauthorized';
@@ -14,9 +13,11 @@ export const axiosInstance = axios.create({
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    const token = dataMode === 'api' ? getAuthToken() : null;
+    const token = getAuthToken();
     if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+      config.headers.set('Authorization', `Bearer ${token}`);
+    } else {
+      config.headers.delete('Authorization');
     }
     return config;
   },
