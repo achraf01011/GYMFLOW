@@ -153,6 +153,12 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/payments")
                         .hasRole("ADMIN")
 
+                        .requestMatchers(HttpMethod.GET, "/api/suivi")
+                        .hasAnyRole("COACH", "ADHERENT")
+
+                        .requestMatchers(HttpMethod.POST, "/api/suivi")
+                        .hasAnyRole("COACH", "ADHERENT")
+
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(

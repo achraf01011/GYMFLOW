@@ -242,6 +242,69 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+  /api/suivi:
+    servers:
+      - url: http://localhost:8080
+    get:
+      operationId: getPhysicalMeasurementHistory
+      summary: Get physical measurement history
+      description: >-
+        Available to COACH and ADHERENT. ADHERENT always receives only their own history;
+        COACH must provide idUtilisateur to select an adherent account. Results are ordered newest first.
+      x-roles: [COACH, ADHERENT]
+      parameters:
+        - name: idUtilisateur
+          in: query
+          required: false
+          description: Required for COACH; ignored for ADHERENT, whose history is resolved from the JWT account.
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Measurement history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PhysicalMeasurement'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createPhysicalMeasurement
+      summary: Record a physical measurement
+      description: >-
+        Available to COACH and ADHERENT. COACH supplies idUtilisateur in the body to select an adherent;
+        ADHERENT is always associated with the member profile linked to the authenticated JWT account.
+      x-roles: [COACH, ADHERENT]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PhysicalMeasurementInput'
+      responses:
+        '201':
+          description: Measurement recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PhysicalMeasurement'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     bearerAuth:
@@ -406,6 +469,42 @@ components:
     BookingStatus:
       type: string
       enum: [BOOKED, WAITLISTED, CANCELLED, CHECKED_IN, NO_SHOW]
+    PhysicalMeasurementInput:
+      type: object
+      required: [poids, tourTaille]
+      properties:
+        idUtilisateur:
+          type: [integer, 'null']
+          format: int64
+          description: Required when the caller is COACH; ignored for ADHERENT.
+        poids:
+          type: number
+          minimum: 0.01
+        tourTaille:
+          type: number
+          minimum: 0.01
+        commentaire:
+          type: [string, 'null']
+          maxLength: 1000
+    PhysicalMeasurement:
+      type: object
+      required: [id, idUtilisateur, poids, tourTaille, dateMesure]
+      properties:
+        id:
+          type: string
+          format: uuid
+        idUtilisateur:
+          type: integer
+          format: int64
+        poids:
+          type: number
+        tourTaille:
+          type: number
+        commentaire:
+          type: [string, 'null']
+        dateMesure:
+          type: string
+          format: date-time
     ApiError:
       type: object
       required: [code, message]
