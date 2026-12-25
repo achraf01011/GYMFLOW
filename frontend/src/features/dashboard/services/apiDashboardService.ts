@@ -15,7 +15,7 @@ interface DashboardApiResponse {
 
 export const apiDashboardService: DashboardService = {
   async getStats() {
-    const response = await axiosInstance.get<DashboardApiResponse>('/dashboard/stats');
+    const response = await axiosInstance.get<DashboardApiResponse>('/v1/dashboard/stats');
     const data = response.data;
     const stats: DashboardStats = {
       totalMembers: data.totalMembers,

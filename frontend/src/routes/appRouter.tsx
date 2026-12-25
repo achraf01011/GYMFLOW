@@ -10,6 +10,8 @@ const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then((m) 
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const RoleDashboardPage = lazy(() => import('@/features/dashboard/pages/RoleDashboardPage').then((m) => ({ default: m.RoleDashboardPage })));
 const CoachDashboardPage = lazy(() => import('@/features/dashboard/pages/CoachDashboardPage').then((m) => ({ default: m.CoachDashboardPage })));
+const CoachManagementPage = lazy(() => import('@/features/coaches/pages/CoachManagementPage').then((m) => ({ default: m.CoachManagementPage })));
+const AdherentDashboardPage = lazy(() => import('@/features/dashboard/pages/AdherentDashboardPage').then((m) => ({ default: m.AdherentDashboardPage })));
 const DashboardStatsRedirect = lazy(() => import('@/features/dashboard/pages/DashboardStatsRedirect').then((m) => ({ default: m.DashboardStatsRedirect })));
 const MemberDetailsPage = lazy(() => import('@/features/members/pages/MemberDetailsPage').then((m) => ({ default: m.MemberDetailsPage })));
 const MemberEditorPage = lazy(() => import('@/features/members/pages/MemberEditorPage').then((m) => ({ default: m.MemberEditorPage })));
@@ -29,7 +31,6 @@ const WeeklySchedulePage = lazy(() => import('@/features/schedule/pages/WeeklySc
 const SessionDetailsPage = lazy(() => import('@/features/reservations/pages/SessionDetailsPage').then((m) => ({ default: m.SessionDetailsPage })));
 
 const adminPages = [
-  ['coaches', 'coaches', 'Coachs et spécialités sportives.'],
   ['access', 'accessLogs', 'Historique des accès au club.'],
 ] as const;
 
@@ -49,6 +50,7 @@ function adminChildren() {
     { path: 'schedule/manage', element: <SessionManagementPage /> },
     { path: 'sessions/:sessionId', element: <SessionDetailsPage /> },
     { path: 'reservations', element: <ReservationsManagementPage /> },
+    { path: 'coaches', element: <CoachManagementPage /> },
     ...adminPages.map(([path, collection, description]) => ({ path, element: <DomainPage collection={collection} description={description} /> })),
     { path: 'progress', element: <ProgressPage /> },
     { path: 'reports', element: <ReportsPage /> },
@@ -62,7 +64,7 @@ function roleChildren(role: 'COACH' | 'ADHERENT') {
     : [['classes', 'sessions'], ['progress', 'progressRecords'], ['profile', 'users']] as const;
   return [
     { index: true, element: <Navigate to="dashboard" replace /> },
-    { path: 'dashboard', element: role === 'COACH' ? <CoachDashboardPage /> : <RoleDashboardPage /> },
+    { path: 'dashboard', element: role === 'COACH' ? <CoachDashboardPage /> : <AdherentDashboardPage /> },
     ...(role === 'ADHERENT' ? [{ path: 'subscription', element: <MySubscriptionPage /> }] : []),
     ...(role === 'COACH' ? [
       { path: 'schedule', element: <WeeklySchedulePage /> },
@@ -90,7 +92,7 @@ export const appRouter = createBrowserRouter([
   { path: '/', element: withLoading(<LandingPage />) },
   { path: '/login', element: withLoading(<LoginPage />) },
   { path: '/register', element: withLoading(<RegisterPage />) },
-  { path: '/forbidden', element: <RoutePlaceholder title="Accès non autorisé" description="Votre profil de démonstration ne permet pas d’ouvrir cet espace." /> },
+  { path: '/forbidden', element: <RoutePlaceholder title="Accès non autorisé" description="Votre compte ne dispose pas des droits nécessaires pour ouvrir cet espace." /> },
   { path: '/admin', element: <RequireRole allowedRoles={['ADMIN']} />, children: [{ element: <DashboardLayout role="ADMIN" />, children: adminChildren() }] },
   { path: '/coach', element: <RequireRole allowedRoles={['COACH']} />, children: [{ element: <DashboardLayout role="COACH" />, children: roleChildren('COACH') }] },
   { path: '/adherent', element: <RequireRole allowedRoles={['ADHERENT']} />, children: [{ element: <DashboardLayout role="ADHERENT" />, children: roleChildren('ADHERENT') }] },

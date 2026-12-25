@@ -383,6 +383,35 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationError' }
+  /sessions/management-options:
+    get:
+      tags: [Planning]
+      summary: Obtenir les coachs et clubs déjà enregistrés
+      description: ADMIN reçoit les associations observées dans les séances et profils membres persistés; COACH ne reçoit que ses propres associations enregistrées. Aucun identifiant synthétique n'est retourné.
+      x-required-roles: [ADMIN, COACH]
+      responses:
+        '200':
+          description: Options de planification issues des données persistées
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [coaches, locationIds]
+                properties:
+                  coaches:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, name, email]
+                      properties:
+                        id: { type: string, format: uuid }
+                        name: { type: string }
+                        email: { type: string, format: email }
+                  locationIds:
+                    type: array
+                    items: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /sessions/{sessionId}:
     parameters:
       - { $ref: '#/components/parameters/SessionId' }
@@ -756,11 +785,13 @@ components:
         level: { type: string, enum: [BEGINNER, INTERMEDIATE, ADVANCED, ALL_LEVELS] }
     ClassSessionInput:
       type: object
-      required: [classId, locationId, coachId, startsAt, endsAt, capacity]
+      required: [classId, locationId, coachId, coachName, startsAt, endsAt, capacity]
       properties:
         classId: { type: string, format: uuid }
         locationId: { type: string, format: uuid }
         coachId: { type: string, format: uuid }
+        coachName: { type: string, minLength: 1, maxLength: 160 }
+        coachEmail: { type: string, format: email, maxLength: 254, description: Required when ADMIN creates a session; COACH assignment is bound to the authenticated email. }
         startsAt: { type: string, format: date-time }
         endsAt: { type: string, format: date-time }
         capacity: { type: integer, minimum: 1 }

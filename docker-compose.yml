@@ -16,6 +16,8 @@ services:
       retries: 12
       start_period: 10s
     restart: unless-stopped
+    networks:
+      - gymflow_internal
 
   backend:
     build:
@@ -33,11 +35,34 @@ services:
       GYMFLOW_BOOTSTRAP_COACH_EMAIL: ${GYMFLOW_BOOTSTRAP_COACH_EMAIL:-coach@gymflow.local}
       GYMFLOW_BOOTSTRAP_COACH_PASSWORD: ${GYMFLOW_BOOTSTRAP_COACH_PASSWORD:-}
     ports:
-      - "8080:8080"
+      - "${BACKEND_PORT:-8080}:8080"
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+    networks:
+      - gymflow_internal
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:${BACKEND_PORT:-8080}/api}
+        VITE_DATA_MODE: ${VITE_DATA_MODE:-api}
+    ports:
+      - "${FRONTEND_PORT:-8000}:80"
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - gymflow_internal
 
 volumes:
   gymflow_postgres_data:
+
+networks:
+  gymflow_internal:
+    driver: bridge
+    internal: true

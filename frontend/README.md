@@ -71,21 +71,12 @@ src/
 ## 🔧 Configuration
 
 ### Environment Variables
-Create `.env` file:
+Create a local `.env` file from `.env.example`:
 ```
-VITE_API_BASE_URL=http://localhost:8080/api/v1
-VITE_DATA_MODE=mock
+VITE_API_BASE_URL=http://localhost:8080/api
 ```
 
-`VITE_DATA_MODE` selects the data implementation (`mock` or `api`). Restart Vite after changing it. Mock mode uses in-memory feature repositories and does not require Prism. API mode sends requests through the shared Axios instance to `VITE_API_BASE_URL`.
-
-In local development with Mock mode, the app uses an in-memory ADMIN preview identity. It is not persisted and is not authentication. API mode keeps role routes unconfigured until the backend authentication contract is integrated.
-
-### Mock API
-The OpenAPI mock server runs on port 8080, matching the OpenAPI server URL and the configured API base URL:
-- Start: `npm run mock`
-- Stop: `Ctrl+C`
-- Swagger UI: http://localhost:8080 (when available)
+The application uses the Spring Boot API for authentication and business data. There is no runtime Mock mode or fallback. Restart Vite after changing the API URL.
 
 ### API Contract
 The OpenAPI 3.0 specification is in `openapi.yaml`. Define endpoints and request/response structures there.
@@ -124,16 +115,9 @@ The OpenAPI 3.0 specification is in `openapi.yaml`. Define endpoints and request
 - Professional font stacking (system fonts, Inter, Segoe UI)
 - Responsive breakpoints: sm (640px), md (768px), lg (1024px), xl (1280px)
 
-## 🔄 Switching Between Mock and Real API
+## 🔄 Backend integration
 
-### Development (Mock)
-- Set `VITE_DATA_MODE=mock`.
-- Member data is held in memory for the current app session.
-- Start Prism only if testing the OpenAPI mock via Axios; Prism and Spring Boot use the same port `8080`, so run one server at a time.
-
-### Production (Real Spring Boot)
-- Set `VITE_DATA_MODE=api` and configure `VITE_API_BASE_URL` for the backend.
-- The member API service currently follows the existing OpenAPI proposal. Confirm DTOs and behavior with the backend team before integration.
+All supported features call Spring Boot through the shared Axios instance. Features whose required endpoints are absent display an explicit unavailable state instead of mock records. See `../docs/FRONTEND_BACKEND_INTEGRATION_REPORT.md` for the endpoint comparison and current gaps.
 
 ## 📡 API Endpoints Reference
 

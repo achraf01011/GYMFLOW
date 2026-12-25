@@ -7,7 +7,6 @@ import { z } from 'zod';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/useAuth';
 import { RouteLoading } from '@/components/shared/RouteLoading';
-import { dataMode } from '@/shared/config/dataMode';
 import type { AppRole } from '@/types/api';
 import { AuthShell } from '../components/AuthShell';
 
@@ -59,11 +58,6 @@ export function LoginPage() {
       </label>
       <button disabled={isSubmitting} className="w-full rounded-xl bg-[#E63946] py-3.5 font-bold shadow-lg shadow-[#E63946]/20 transition hover:-translate-y-0.5 hover:bg-[#C62828] disabled:opacity-60">{isSubmitting ? 'Connexion…' : 'Se connecter'}</button>
     </form>
-    {dataMode === 'mock' && <div className="mt-6 rounded-xl border border-white/10 bg-white/[.03] p-4">
-      <p className="text-xs font-semibold text-white/70">Compte de démonstration</p>
-      <p className="mt-1 text-xs text-white/45">admin@example.test · coach@example.test · sara.elamrani@example.test</p>
-      <p className="mt-1 text-xs text-white/45">Mot de passe : GymFlow2026!</p>
-    </div>}
     <p className="mt-6 text-center text-sm text-white/55">Nouveau chez nous ? <Link to="/register" className="font-semibold text-[#ff6974] hover:underline">Créer un compte</Link></p>
   </AuthShell>;
 }

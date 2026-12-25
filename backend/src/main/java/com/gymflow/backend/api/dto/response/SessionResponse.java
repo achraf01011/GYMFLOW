@@ -39,7 +39,9 @@ public record SessionResponse(
                 session.getEndsAt(),
                 session.getCapacity(),
                 bookedSeats,
-                (int) Math.max(0L, (long) session.getCapacity() - bookedSeats),
+                session.getStatus() == SessionStatus.SCHEDULED
+                        ? (int) Math.max(0L, (long) session.getCapacity() - bookedSeats)
+                        : 0,
                 session.getStatus(),
                 myReservationStatus);
     }
