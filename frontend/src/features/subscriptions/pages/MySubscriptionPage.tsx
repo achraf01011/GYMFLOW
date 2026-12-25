@@ -1,5 +1,3 @@
-import { DomainPage } from '@/features/shared/pages/DomainPage';
-import { dataMode } from '@/shared/config/dataMode';
 import { useQuery } from '@tanstack/react-query';
 import { axiosInstance } from '@/services/axiosInstance';
 import { apiErrorMessage } from '@/features/shared/utils/apiErrorMessage';
@@ -41,5 +39,5 @@ function ApiMySubscriptionPage() {
 }
 
 export function MySubscriptionPage() {
-  return dataMode === 'mock' ? <DomainPage collection="subscriptions" description="Votre abonnement de démonstration." /> : <ApiMySubscriptionPage />;
+  return <ApiMySubscriptionPage />;
 }

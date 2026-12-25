@@ -1,46 +1,234 @@
-import { Link } from 'react-router-dom';
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/useAuth';
-import { useDashboardStats } from '../hooks/useDashboardStats';
-import { useDomainRecords } from '@/features/shared/hooks/useDomainRecords';
-import { RevealOnScroll } from '@/features/auth/components/MotionKit';
-
-const links = {
-  ADMIN: [['Membres','/admin/members'],['Coachs','/admin/coaches'],['Abonnements','/admin/subscriptions'],['Offres','/admin/plans'],['Cours','/admin/classes'],['Planning','/admin/schedule'],['Réservations','/admin/reservations'],['Paiements','/admin/payments'],['Progrès','/admin/progress'],['Accès','/admin/access'],['Rapports','/admin/reports'],['Paramètres','/admin/settings']],
-  COACH: [['Mon planning','/coach/schedule'],['Mes cours','/coach/classes'],['Mes membres','/coach/members'],['Suivi des progrès','/coach/progress']],
-  ADHERENT: [['Mon abonnement','/adherent/subscription'],['Cours et horaires','/adherent/classes'],['Mes réservations','/adherent/reservations'],['Mes progrès','/adherent/progress'],['Mon profil','/adherent/profile']],
-} as const;
-const mad = (value: number) => new Intl.NumberFormat('fr-MA',{style:'currency',currency:'MAD',maximumFractionDigits:0}).format(value);
+import { apiDashboardService } from '../services/apiDashboardService';
+import { apiErrorMessage } from '@/features/shared/utils/apiErrorMessage';
+import { CalendarDays, Users, CreditCard, Award, Activity, TrendingUp, ShieldCheck } from 'lucide-react';
 
 export function RoleDashboardPage() {
   const { state } = useAuth();
-  const role = state.status === 'authenticated' ? state.user.role : 'ADMIN';
-  const name = state.status === 'authenticated' ? (state.user.name ?? state.user.email) : 'Équipe GYMFLOW';
-  const stats = useDashboardStats();
-  const sessions = useDomainRecords('sessions').data ?? [];
-  const reservations = useDomainRecords('reservations').data ?? [];
-  const subscriptions = useDomainRecords('subscriptions').data ?? [];
-  const plans = useDomainRecords('plans').data ?? [];
-  const progressRecords = useDomainRecords('progressRecords').data ?? [];
-  const linkedMember = state.status === 'authenticated' && state.user.role === 'ADHERENT' ? state.user.linkedEntityId : undefined;
-  const linkedCoach = state.status === 'authenticated' && state.user.role === 'COACH' ? state.user.linkedEntityId : undefined;
-  const roleSessions = role === 'COACH' ? sessions.filter((session) => session.coachId === linkedCoach) : sessions;
-  const payments = useDomainRecords('payments').data ?? [];
-  const memberReservations = reservations.filter((reservation) => reservation.memberId === linkedMember && ['BOOKED','WAITLISTED'].includes(reservation.status));
-  const memberSessionIds = new Set(memberReservations.map((reservation) => reservation.sessionId));
-  const upcoming = roleSessions.filter((s) => s.status === 'SCHEDULED' && new Date(s.startsAt) > new Date() && (role !== 'ADHERENT' || memberSessionIds.has(s.id))).slice(0, 4);
-  const coachSessionIds = new Set(roleSessions.map((session) => session.id));
-  const coachMemberCount = new Set(reservations.filter((reservation) => coachSessionIds.has(reservation.sessionId) && ['BOOKED','CHECKED_IN'].includes(reservation.status)).map((reservation) => reservation.memberId)).size;
-  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  const memberSubscription = subscriptions.filter((item)=>item.memberId===linkedMember&&item.status==='ACTIVE'&&item.endDate>=today).sort((a,b)=>b.endDate.localeCompare(a.endDate))[0];
-  const memberPlan = plans.find((plan)=>plan.id===memberSubscription?.planId);
-  const ownProgress = progressRecords.filter((item)=>item.memberId===linkedMember).sort((a,b)=>a.recordedAt.localeCompare(b.recordedAt));
-  const kpis = role === 'ADMIN' ? [['Membres',String(stats.data?.totalMembers ?? '—')],['Abonnements actifs',String(stats.data?.activeSubscriptions ?? '—')],['Revenu du mois',mad(stats.data?.monthlyRevenue ?? 0)],['Présences aujourd’hui',String(stats.data?.attendance?.todayCheckIns ?? '—')]] : role === 'COACH' ? [['Séances à venir',String(upcoming.length)],['Membres suivis',String(coachMemberCount)],['Cours au planning',String(roleSessions.length)],['Présences du mois',String(stats.data?.attendance?.monthToDateCheckIns ?? '—')]] : [['Abonnement',memberPlan?.name??'Aucun abonnement actif'],['Échéance',memberSubscription?.endDate??'—'],['Réservations à venir',String(memberReservations.length)],['Dernier poids',ownProgress.length?`${ownProgress.at(-1)?.weightKg} kg`:'—']];
-  return <RevealOnScroll className="space-y-7"><header className="relative isolate overflow-hidden rounded-[28px] bg-[#151515] p-6 text-white shadow-xl md:p-9"><img src="https://images.pexels.com/photos/4943899/pexels-photo-4943899.jpeg?auto=compress&cs=tinysrgb&w=1500" alt="Entraînement dans un club de fitness" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40"/><div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/90 via-black/70 to-black/20"/><p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#ff737c]">Tableau de bord · {role}</p><h1 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Bonjour, {name.split(' ')[0]} 👋</h1><p className="mt-2 max-w-2xl text-sm text-white/65">Voici les informations utiles pour votre espace GYMFLOW aujourd’hui.</p></header>
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{kpis.map(([label,value],index)=><article key={label} className="group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_10px_28px_-22px_rgba(15,23,42,.4)] transition duration-200 hover:-translate-y-1 hover:shadow-lg"><span className={`absolute inset-x-0 top-0 h-1 ${index===0?'bg-[#E63946]':index===1?'bg-[#171717]':index===2?'bg-[#D99B29]':'bg-[#32866B]'}`}/><p className="text-sm font-medium text-slate-500">{label}</p><p className="mt-3 text-2xl font-black tracking-tight text-gym-black">{value}</p><p className="mt-3 text-[11px] text-slate-400">Mis à jour depuis les données du club</p></article>)}</section>
-    <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">{role==='ADMIN'?<section className="rounded-2xl border border-slate-200 bg-white p-5"><div className="mb-4"><h2 className="font-bold text-gym-black">Revenus et croissance</h2><p className="text-sm text-slate-500">Calculés à partir des données Mock</p></div><div className="h-64">{stats.data?.monthlyRevenueChart?.length ? <ResponsiveContainer width="100%" height="100%"><LineChart data={stats.data.monthlyRevenueChart}><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="label"/><YAxis/><Tooltip formatter={(v) => mad(Number(v))}/><Line type="monotone" dataKey="amount" name="Revenu" stroke="#E63946" strokeWidth={3}/></LineChart></ResponsiveContainer> : <p className="grid h-full place-items-center text-sm text-slate-500">Les données de graphique ne sont pas disponibles.</p>}</div></section>:<section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">{role==='COACH'?'Membres de vos séances':'Ma progression récente'}</h2>{role==='ADHERENT'?<div className="mt-5 flex items-center gap-4"><span className="grid h-16 w-16 place-items-center rounded-2xl bg-red-50 text-xl font-bold text-gym-red">{ownProgress.length?`${ownProgress.at(-1)?.weightKg}`:'—'}</span><p className="text-sm text-slate-500">kg · dernière mesure<br/>{ownProgress.at(-1)?new Intl.DateTimeFormat('fr-MA',{dateStyle:'medium'}).format(new Date(ownProgress.at(-1)!.recordedAt)):'Aucune mesure'}</p></div>:<p className="mt-5 text-3xl font-bold">{coachMemberCount}<span className="ml-2 text-sm font-normal text-slate-500">membres avec réservation active</span></p>}</section>}
-      <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold text-gym-black">{role==='ADHERENT'?'Mes prochaines réservations':'Séances à venir'}</h2><div className="mt-4 space-y-3">{upcoming.map((s)=><article key={s.id} className="rounded-xl bg-slate-50 p-3"><p className="font-semibold text-gym-black">{s.room} · {s.capacity} places</p><p className="mt-1 text-sm text-slate-500">{new Intl.DateTimeFormat('fr-MA',{dateStyle:'medium',timeStyle:'short'}).format(new Date(s.startsAt))}</p></article>)}{!upcoming.length&&<p className="py-6 text-sm text-slate-500">Aucune réservation à venir.</p>}</div></section></div>
-    {role==='ADMIN'&&<section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="font-bold">Paiements récents</h2><div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{payments.slice(-4).reverse().map(p=><div key={p.id} className="rounded-xl bg-slate-50 p-3"><p className="font-semibold">{mad(p.amount)}</p><p className="text-xs text-slate-500">{p.status} · {p.method}</p></div>)}</div></section>}
-    <section><h2 className="mb-3 font-bold text-gym-black">Accès rapides</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{links[role].map(([label,to])=><Link key={to} to={to} className="rounded-xl border border-slate-200 bg-white p-4 text-sm font-semibold text-gym-black transition hover:border-gym-red hover:text-gym-red">{label} <span aria-hidden="true">→</span></Link>)}</div></section>
-  </RevealOnScroll>;
+  const userName = state.status === 'authenticated' ? (state.user.name ?? state.user.email?.split('@')[0] ?? 'Administrateur') : 'Administrateur';
+
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ['dashboard', 'stats'],
+    queryFn: () => apiDashboardService.getStats(),
+    enabled: state.status === 'authenticated',
+  });
+
+  if (isPending) {
+    return (
+      <main className="space-y-6 p-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-black tracking-tight text-[#171717]">Tableau de bord</h1>
+            <p className="mt-1 text-sm text-slate-500">Chargement des indicateurs agrégés…</p>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (isError) {
+    return (
+      <main className="space-y-6 p-6">
+        <h1 className="text-3xl font-black tracking-tight text-[#171717]">Tableau de bord</h1>
+        <div role="alert" className="rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
+          <p className="font-semibold text-[#C62828]">Impossible de charger le tableau de bord.</p>
+          <p className="mt-1 text-sm text-slate-600">{apiErrorMessage(error, 'Une erreur est survenue.')}</p>
+        </div>
+      </main>
+    );
+  }
+
+  if (!data) {
+    return (
+      <main className="space-y-6 p-6">
+        <h1 className="text-3xl font-black tracking-tight text-[#171717]">Tableau de bord</h1>
+        <p className="text-sm text-slate-500">Aucune donnée disponible.</p>
+      </main>
+    );
+  }
+
+  const totalMembers = data.totalMembers;
+  const activeMembers = data.activeMembers ?? 0;
+  const activeSubscriptions = data.activeSubscriptions;
+  const monthlyRevenue = data.monthlyRevenue;
+  const currency = data.currency ?? 'MAD';
+  const todayCheckIns = data.attendance?.todayCheckIns ?? 0;
+  const upcomingSessions = data.upcomingClasses ?? 0;
+  const totalReservations = data.reservations?.total ?? 0;
+
+  return (
+    <main className="space-y-8">
+      {/* Header Banner */}
+      <header className="relative isolate overflow-hidden rounded-[26px] bg-[#151515] px-6 py-8 text-white shadow-xl sm:px-8 sm:py-10">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/95 via-black/85 to-[#9F1D26]/40" />
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="inline-block h-2 w-2 rounded-full bg-[#E63946]" />
+              <p className="text-xs font-extrabold uppercase tracking-[.2em] text-[#ff737c]">GYMFLOW · ESPACE ADMIN</p>
+            </div>
+            <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Bonjour, {userName}</h1>
+            <p className="mt-2 max-w-xl text-sm text-white/70">Voici la vue d'ensemble actualisée des performances et de l'activité de votre club.</p>
+          </div>
+          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-md">
+            <CalendarDays className="h-5 w-5 text-[#E63946]" />
+            <span className="text-sm font-bold text-white">
+              {new Date().toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* KPI Grid */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Indicateurs clés">
+        {/* Total Members */}
+        <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-[#E63946]/40 hover:shadow-md">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Membres totaux</p>
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-red-50 text-[#E63946]">
+              <Users className="h-5 w-5" />
+            </div>
+          </div>
+          <p className="mt-4 text-3xl font-black text-[#171717]">{totalMembers}</p>
+          <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-emerald-600">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-600" />
+            {activeMembers} adhérents actifs
+          </div>
+        </article>
+
+        {/* Active Subscriptions */}
+        <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-[#E63946]/40 hover:shadow-md">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Abonnements actifs</p>
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-red-50 text-[#E63946]">
+              <Award className="h-5 w-5" />
+            </div>
+          </div>
+          <p className="mt-4 text-3xl font-black text-[#171717]">{activeSubscriptions}</p>
+          <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E63946]" />
+            Formules en cours
+          </div>
+        </article>
+
+        {/* Monthly Revenue */}
+        <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-[#E63946]/40 hover:shadow-md">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Revenus du mois</p>
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-red-50 text-[#E63946]">
+              <CreditCard className="h-5 w-5" />
+            </div>
+          </div>
+          <p className="mt-4 text-3xl font-black text-[#171717]">{monthlyRevenue} <span className="text-lg font-bold text-slate-500">{currency}</span></p>
+          <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-emerald-600">
+            <TrendingUp className="h-3.5 w-3.5" />
+            Chiffre d'affaires enregistré
+          </div>
+        </article>
+
+        {/* Upcoming Sessions */}
+        <article className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-[#E63946]/40 hover:shadow-md">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Séances planifiées</p>
+            <div className="grid h-10 w-10 place-items-center rounded-xl bg-red-50 text-[#E63946]">
+              <Activity className="h-5 w-5" />
+            </div>
+          </div>
+          <p className="mt-4 text-3xl font-black text-[#171717]">{upcomingSessions}</p>
+          <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
+            Sessions à venir
+          </div>
+        </article>
+      </section>
+
+      {/* Detailed Overview Section */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Weekly Activity Summary */}
+        <section className="lg:col-span-2 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-lg font-bold text-[#171717]">Activité et fréquentation</h2>
+              <p className="text-xs text-slate-500">Indicateurs temps réel de l'établissement</p>
+            </div>
+            <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-bold text-[#E63946]">Live</span>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+                <ShieldCheck className="h-4 w-4 text-[#E63946]" />
+                Présences du jour
+              </div>
+              <p className="mt-3 text-2xl font-black text-[#171717]">{todayCheckIns}</p>
+              <p className="mt-1 text-xs text-slate-500">Passages enregistrés</p>
+            </div>
+
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+                <Users className="h-4 w-4 text-[#E63946]" />
+                Réservations totales
+              </div>
+              <p className="mt-3 text-2xl font-black text-[#171717]">{totalReservations}</p>
+              <p className="mt-1 text-xs text-slate-500">Cours collectifs</p>
+            </div>
+
+            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+              <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+                <Award className="h-4 w-4 text-[#E63946]" />
+                Membres actifs
+              </div>
+              <p className="mt-3 text-2xl font-black text-[#171717]">{activeMembers}</p>
+              <p className="mt-1 text-xs text-slate-500">Sur {totalMembers} inscrits</p>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-xl bg-[#171717] p-5 text-white flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-widest text-[#ff737c]">GYMFLOW OPERATIONS</p>
+              <h3 className="mt-1 text-base font-bold">Système synchronisé avec PostgreSQL</h3>
+              <p className="text-xs text-white/60">Toutes les données affichées proviennent directement du serveur de production.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="relative flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">En ligne</span>
+            </div>
+          </div>
+        </section>
+
+        {/* Quick Summary / Brand Box */}
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-[#171717]">Résumé financier</h2>
+            <p className="text-xs text-slate-500">Synthèse des abonnements et paiements</p>
+
+            <div className="mt-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <span className="text-sm font-medium text-slate-600">Revenus totaux</span>
+                <span className="text-sm font-black text-[#171717]">{monthlyRevenue} {currency}</span>
+              </div>
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <span className="text-sm font-medium text-slate-600">Abonnements actifs</span>
+                <span className="text-sm font-black text-[#171717]">{activeSubscriptions}</span>
+              </div>
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <span className="text-sm font-medium text-slate-600">Taux d'activité</span>
+                <span className="text-sm font-black text-[#171717]">
+                  {totalMembers > 0 ? Math.round((activeMembers / totalMembers) * 100) : 0}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 rounded-xl border border-red-100 bg-red-50/50 p-4">
+            <p className="text-xs font-bold text-[#E63946] uppercase tracking-wide">Sécurité & Rôles</p>
+            <p className="mt-1 text-xs text-slate-600">Connecté en tant qu'Administrateur avec accès complet aux modules de gestion.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }

@@ -4,8 +4,6 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { DomainPage } from '@/features/shared/pages/DomainPage';
-import { dataMode } from '@/shared/config/dataMode';
 import { fetchAllMembers } from '@/features/members/services/fetchAllMembers';
 import { apiErrorMessage } from '@/features/shared/utils/apiErrorMessage';
 import { subscriptionApiService } from '@/features/subscriptions/services/subscriptionApiService';
@@ -100,5 +98,5 @@ function ApiPaymentsPage() {
 }
 
 export function AdminPaymentsPage() {
-  return dataMode === 'mock' ? <DomainPage collection="payments" description="Paiements de démonstration en mémoire." /> : <ApiPaymentsPage />;
+  return <ApiPaymentsPage />;
 }

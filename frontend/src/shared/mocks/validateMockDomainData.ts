@@ -134,9 +134,9 @@ export function validateMockDomainData(now = new Date()): true {
 
   for (const record of mockProgressRecords) {
     if (!memberIds.has(record.memberId)) errors.push(`Progression ${record.id}: membre introuvable ${record.memberId}`);
-    if (!validDate(record.recordedAt)) errors.push(`Progression ${record.id}: date invalide`);
-    if (![record.weightKg, record.bodyFatPercent, record.waistCm].every(Number.isFinite)
-      || record.weightKg <= 0 || record.bodyFatPercent < 0 || record.bodyFatPercent > 100 || record.waistCm <= 0) {
+    if (!validDate(record.measurementDate)) errors.push(`Progression ${record.id}: date invalide`);
+    if (![record.weight, record.bodyFatPercentage, record.waistCircumference ?? 0].every(Number.isFinite)
+      || record.weight <= 0 || record.bodyFatPercentage < 0 || record.bodyFatPercentage > 100 || (record.waistCircumference ?? 0) <= 0) {
       errors.push(`Progression ${record.id}: mesure hors plage`);
     }
   }

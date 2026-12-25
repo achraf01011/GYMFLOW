@@ -5,8 +5,10 @@ export type FitnessClassLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'ALL_
 export interface FitnessClass {
   id: string;
   name: string;
-  category: FitnessClassCategory;
-  description: string;
+  category?: FitnessClassCategory;
+  description?: string;
   durationMinutes: number;
-  level: FitnessClassLevel;
+  level?: FitnessClassLevel;
 }
+
+export type FitnessClassInput = Omit<FitnessClass, 'id'>;

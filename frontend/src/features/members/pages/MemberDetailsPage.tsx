@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MemberStatusBadge } from '../components/MemberStatusBadge';
 import { useArchiveMember, useLinkMemberAccount, useMember } from '../hooks/useMembers';
 import { apiErrorMessage } from '@/features/shared/utils/apiErrorMessage';
-import { dataMode } from '@/shared/config/dataMode';
 
 function Detail({ label, value }: { label: string; value: string }) {
   return (
@@ -88,7 +87,7 @@ export function MemberDetailsPage() {
           <Detail label="Compte adhérent" value={member.accountLinked ? 'Associé' : 'Non associé'} />
         </dl>
 
-        {dataMode === 'api' && !member.accountLinked && <form className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4" onSubmit={(event) => { event.preventDefault(); linkMutation.mutate({ id: member.id, email: accountEmail.trim() }); }}>
+        {!member.accountLinked && <form className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4" onSubmit={(event) => { event.preventDefault(); linkMutation.mutate({ id: member.id, email: accountEmail.trim() }); }}>
           <h2 className="font-semibold text-gym-black">Associer un compte adhérent</h2>
           <p className="mt-1 text-sm text-gym-secondary">Saisissez l’adresse du compte déjà créé. Seul un compte de rôle ADHERENT peut être associé.</p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">

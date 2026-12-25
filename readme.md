@@ -27,7 +27,7 @@ React.js (Front-end) ── REST/JSON + JWT ──▶ Spring Boot (Back-end) ─
 * **Front-end :** React.js (palette UI rouge / noir / blanc, routing protégé par rôle)
 * **Back-end :** Spring Boot (API REST structurée en couches : `controller`, `service`, `repository`, `entity`, `dto`)
 * **Sécurité :** Spring Security + JWT (hachage des mots de passe avec BCrypt)
-* **Base de données :** PostgreSQL (8 tables relationnelles)
+* **Base de données :** PostgreSQL 17 (schéma initial dans `database/migrations/schema.sql`, données de démarrage dans `database/seeds/data.sql`)
 * **DevOps & Outils :** Docker / Docker Compose, Git / GitHub Projects, Swagger / OpenAPI
 
 ---
@@ -45,9 +45,9 @@ React.js (Front-end) ── REST/JSON + JWT ──▶ Spring Boot (Back-end) ─
 │   ├── models/             # Entities, Repositories & Services
 │   ├── tests/
 │   └── README.md
-├── database/               # Scripts PostgreSQL (Oussama)
-│   ├── migrations/         # schema.sql (8 tables)
-│   └── seeds/              # data.sql (jeu de données de test)
+├── database/               # Initialisation PostgreSQL
+│   ├── migrations/schema.sql
+│   └── seeds/data.sql
 ├── docs/                   # L3.2 Documentation technique & L3.3 Logs de Sprints
 ├── docker-compose.yml      # Orchestration PostgreSQL / Back / Front (Mehdi)
 ├── .env.example            # Modèle des variables d'environnement
@@ -76,12 +76,12 @@ React.js (Front-end) ── REST/JSON + JWT ──▶ Spring Boot (Back-end) ─
    ```
    *(Adapter les valeurs si nécessaire dans `.env`.)*
 
-3. **Démarrer les services avec Docker Compose :**
+3. **Construire et démarrer PostgreSQL, Spring Boot et React avec Docker Compose :**
    ```bash
-   docker compose up -d
+   docker compose up --build -d
    ```
 
-> Pour la configuration détaillée, le lancement manuel (Spring Boot / React) et le dépannage, consultez le guide complet dans `/docs` (maintenu par Mehdi).
+> Le guide d'installation, de configuration, de déploiement et de dépannage est dans [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
 
 ---
 
@@ -89,8 +89,8 @@ React.js (Front-end) ── REST/JSON + JWT ──▶ Spring Boot (Back-end) ─
 
 * **Suivi Agile (Tableau des Sprints) :** onglet *Projects* du dépôt GitHub (`gymflow`)
 * **Documentation API (Swagger / OpenAPI) :** disponible localement après démarrage du backend (`/swagger-ui.html`)
-* **Base de données :** schémas et données de test dans `/database/migrations` et `/database/seeds`
-* **Documentation technique (L3.2) & Logs de Sprints (L3.3) :** dossier `/docs`
+* **Base de données :** schéma et plans initiaux dans `/database/migrations` et `/database/seeds`
+* **Documentation technique (L3.2) & Logs de Sprints (L3.3) :** dossier `/docs`, en particulier `docs/INSTALLATION.md`
 * **Guides spécifiques :** `/frontend/README.md` et `/backend/README.md`
 
 ---
