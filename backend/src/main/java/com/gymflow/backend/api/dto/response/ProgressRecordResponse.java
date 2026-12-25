@@ -12,6 +12,7 @@ public record ProgressRecordResponse(
         Double weight,
         Double height,
         Double bodyFatPercentage,
+        Double waistCircumference,
         String notes,
         Instant createdAt
 ) {
@@ -23,6 +24,7 @@ public record ProgressRecordResponse(
                 record.getWeight(),
                 record.getHeight(),
                 record.getBodyFatPercentage(),
+                record.getWaistCircumference(),
                 record.getNotes(),
                 record.getCreatedAt()
         );

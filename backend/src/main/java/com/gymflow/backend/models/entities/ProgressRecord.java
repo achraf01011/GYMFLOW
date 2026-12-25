@@ -34,6 +34,9 @@ public class ProgressRecord {
     @Column
     private Double bodyFatPercentage;
 
+    @Column
+    private Double waistCircumference;
+
     @Column(length = 500)
     private String notes;
 

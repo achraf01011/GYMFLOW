@@ -55,23 +55,30 @@ public class ProgressRecordService {
 
     @Transactional
     public ProgressRecordResponse create(CreateProgressRecordRequest request, String role, String email) {
+        UUID resolvedMemberId;
         if ("ADHERENT".equals(role)) {
-            UUID ownMemberId = memberRepository.findByEmailIgnoreCase(email)
+            resolvedMemberId = memberRepository.findByEmailIgnoreCase(email)
                     .map(m -> m.getId())
                     .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found."));
-            if (!ownMemberId.equals(request.memberId())) {
+            if (request.memberId() != null && !resolvedMemberId.equals(request.memberId())) {
                 throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN", "Access denied.");
             }
+        } else {
+            resolvedMemberId = request.memberId();
+            if (resolvedMemberId == null) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "MEMBER_ID_REQUIRED", "Member id is required.");
+            }
         }
-        memberRepository.findById(request.memberId())
+        memberRepository.findById(resolvedMemberId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "MEMBER_NOT_FOUND", "Member not found."));
 
         ProgressRecord record = new ProgressRecord();
-        record.setMemberId(request.memberId());
+        record.setMemberId(resolvedMemberId);
         record.setMeasurementDate(request.measurementDate() != null ? request.measurementDate() : Instant.now());
         record.setWeight(request.weight());
         record.setHeight(request.height());
         record.setBodyFatPercentage(request.bodyFatPercentage());
+        record.setWaistCircumference(request.waistCircumference());
         record.setNotes(request.notes());
 
         return ProgressRecordResponse.from(progressRecordRepository.save(record));
