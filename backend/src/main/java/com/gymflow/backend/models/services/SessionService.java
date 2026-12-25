@@ -8,10 +8,13 @@ import com.gymflow.backend.models.entities.BookingStatus;
 import com.gymflow.backend.models.entities.Course;
 import com.gymflow.backend.models.entities.ScheduledSession;
 import com.gymflow.backend.models.entities.SessionStatus;
+import com.gymflow.backend.models.entities.Role;
+import com.gymflow.backend.models.entities.User;
 import com.gymflow.backend.models.repositories.BookingRepository;
 import com.gymflow.backend.models.repositories.CourseRepository;
 import com.gymflow.backend.models.repositories.MemberRepository;
 import com.gymflow.backend.models.repositories.SessionRepository;
+import com.gymflow.backend.models.repositories.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,16 +40,19 @@ public class SessionService {
     private final BookingRepository bookingRepository;
     private final MemberRepository memberRepository;
     private final CourseRepository courseRepository;
+    private final UserRepository userRepository;
 
     public SessionService(
             SessionRepository sessionRepository,
             BookingRepository bookingRepository,
             MemberRepository memberRepository,
-            CourseRepository courseRepository) {
+            CourseRepository courseRepository,
+            UserRepository userRepository) {
         this.sessionRepository = sessionRepository;
         this.bookingRepository = bookingRepository;
         this.memberRepository = memberRepository;
         this.courseRepository = courseRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
@@ -80,15 +86,28 @@ public class SessionService {
                         || normalizeEmail(session.getCoachEmail()).equals(normalizeEmail(email)))
                 .toList();
         Map<UUID, SessionManagementOptionsResponse.CoachOption> coaches = new LinkedHashMap<>();
-        visible.forEach(session -> coaches.putIfAbsent(session.getCoachId(),
-                new SessionManagementOptionsResponse.CoachOption(
-                        session.getCoachId(), session.getCoachName(), session.getCoachEmail())));
+        if ("ADMIN".equals(role) || "COACH".equals(role)) {
+            userRepository.findByRole(Role.COACH).forEach(user -> {
+                String coachName = (user.getFirstName() != null ? user.getFirstName() : "") +
+                        (user.getLastName() != null ? " " + user.getLastName() : "");
+                if (coachName.trim().isEmpty()) {
+                    coachName = user.getEmail();
+                }
+                UUID coachUuid = UUID.nameUUIDFromBytes(user.getEmail().getBytes());
+                coaches.putIfAbsent(coachUuid,
+                        new SessionManagementOptionsResponse.CoachOption(
+                                coachUuid,
+                                coachName.trim(),
+                                user.getEmail()));
+            });
+        }
         TreeSet<String> locations = new TreeSet<>();
-        visible.stream().map(ScheduledSession::getLocationId)
-                .filter(value -> value != null && !value.isBlank()).forEach(locations::add);
         if ("ADMIN".equals(role)) {
             memberRepository.findAll().stream().map(member -> member.getLocationId())
                     .filter(value -> value != null && !value.isBlank()).forEach(locations::add);
+        }
+        if (locations.isEmpty()) {
+            locations.add("10000000-0000-4000-8000-000000000001");
         }
         return new SessionManagementOptionsResponse(List.copyOf(coaches.values()), List.copyOf(locations));
     }
@@ -185,13 +204,12 @@ public class SessionService {
             throw new ApiException(HttpStatus.FORBIDDEN, "FORBIDDEN",
                     "A coach can only create or assign their own sessions.");
         }
-        boolean knownCoach = sessionRepository.findAll().stream().anyMatch(session ->
-                session.getCoachId().equals(request.coachId())
-                        && normalizeEmail(session.getCoachEmail()).equals(normalizeEmail(
-                                "COACH".equals(role) ? email : request.coachEmail())));
+        boolean knownCoach = userRepository.findByRole(Role.COACH).stream().anyMatch(user ->
+                user.getEmail().equalsIgnoreCase(
+                        "COACH".equals(role) ? email : request.coachEmail()));
         if (!knownCoach) {
             throw new ApiException(HttpStatus.CONFLICT, "COACH_PROFILE_UNAVAILABLE",
-                    "The selected coach is not linked to an existing persisted session profile.");
+                    "The selected coach is not a registered coach account.");
         }
         boolean knownLocation = sessionRepository.findAll().stream().anyMatch(session ->
                 session.getLocationId().equals(request.locationId().trim()));
@@ -243,7 +261,7 @@ public class SessionService {
         if (email == null || email.isBlank()) {
             return null;
         }
-        return memberRepository.findByEmailIgnoreCase(email.trim().toLowerCase(Locale.ROOT))
+        return memberRepository.findByEmailIgnoreCase(normalizeEmail(email))
                 .map(member -> member.getId())
                 .orElse(null);
     }

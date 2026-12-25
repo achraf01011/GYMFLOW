@@ -10,6 +10,7 @@ const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage').then((m) 
 const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').then((m) => ({ default: m.RegisterPage })));
 const RoleDashboardPage = lazy(() => import('@/features/dashboard/pages/RoleDashboardPage').then((m) => ({ default: m.RoleDashboardPage })));
 const CoachDashboardPage = lazy(() => import('@/features/dashboard/pages/CoachDashboardPage').then((m) => ({ default: m.CoachDashboardPage })));
+const CoachManagementPage = lazy(() => import('@/features/coaches/pages/CoachManagementPage').then((m) => ({ default: m.CoachManagementPage })));
 const DashboardStatsRedirect = lazy(() => import('@/features/dashboard/pages/DashboardStatsRedirect').then((m) => ({ default: m.DashboardStatsRedirect })));
 const MemberDetailsPage = lazy(() => import('@/features/members/pages/MemberDetailsPage').then((m) => ({ default: m.MemberDetailsPage })));
 const MemberEditorPage = lazy(() => import('@/features/members/pages/MemberEditorPage').then((m) => ({ default: m.MemberEditorPage })));
@@ -29,7 +30,6 @@ const WeeklySchedulePage = lazy(() => import('@/features/schedule/pages/WeeklySc
 const SessionDetailsPage = lazy(() => import('@/features/reservations/pages/SessionDetailsPage').then((m) => ({ default: m.SessionDetailsPage })));
 
 const adminPages = [
-  ['coaches', 'coaches', 'Coachs et spécialités sportives.'],
   ['access', 'accessLogs', 'Historique des accès au club.'],
 ] as const;
 
@@ -49,6 +49,7 @@ function adminChildren() {
     { path: 'schedule/manage', element: <SessionManagementPage /> },
     { path: 'sessions/:sessionId', element: <SessionDetailsPage /> },
     { path: 'reservations', element: <ReservationsManagementPage /> },
+    { path: 'coaches', element: <CoachManagementPage /> },
     ...adminPages.map(([path, collection, description]) => ({ path, element: <DomainPage collection={collection} description={description} /> })),
     { path: 'progress', element: <ProgressPage /> },
     { path: 'reports', element: <ReportsPage /> },

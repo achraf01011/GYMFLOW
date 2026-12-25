@@ -88,6 +88,8 @@ public class BootstrapAccountsRunner implements ApplicationRunner {
                 .email(email)
                 .password(passwordEncoder.encode(password))
                 .role(role)
+                .firstName(role == Role.COACH ? "Coach" : "Admin")
+                .lastName(role == Role.COACH ? "GymFlow" : "GymFlow")
                 .build();
         userRepository.save(user);
         logger.info("Created bootstrap {} account {} with a BCrypt password hash.", role, email);
