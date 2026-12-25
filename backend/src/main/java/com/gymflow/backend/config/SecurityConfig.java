@@ -43,40 +43,6 @@ public class SecurityConfig {
     }
 
     @Bean
-    public FilterRegistrationBean<JwtAuthenticationFilter> jwtAuthenticationFilterRegistration() {
-        FilterRegistrationBean<JwtAuthenticationFilter> registration =
-                new FilterRegistrationBean<>(jwtAuthenticationFilter);
-        registration.setEnabled(false);
-        return registration;
-    }
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:8000",
-                "http://127.0.0.1:8000"));
-
-        configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
-        );
-
-        configuration.setAllowedHeaders(
-                List.of("Authorization", "Content-Type")
-        );
-
-        configuration.setAllowCredentials(false);
-
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
-
-        source.registerCorsConfiguration("/**", configuration);
-
-        return source;
-    }
-
-    @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
 
@@ -96,80 +62,31 @@ public class SecurityConfig {
                                 "/api/auth/register"
                         ).permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/api/members")
-                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/members").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/api/members/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/members/*/link-account").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/members", "/api/members/**").hasAnyRole("ADMIN", "COACH")
 
-                        .requestMatchers(HttpMethod.PATCH, "/api/members/**")
-                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/classes").hasAnyRole("ADMIN", "COACH", "ADHERENT")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/classes", "/api/v1/classes/**").hasAnyRole("ADMIN", "COACH")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/classes/**").hasAnyRole("ADMIN", "COACH")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/classes/**").hasAnyRole("ADMIN", "COACH")
 
-                        .requestMatchers(HttpMethod.POST, "/api/members/*/link-account")
-                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/sessions/management-options").hasAnyRole("ADMIN", "COACH")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/sessions", "/api/v1/sessions/**", "/api/v1/bookings").hasAnyRole("ADMIN", "COACH", "ADHERENT")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/sessions").hasAnyRole("ADMIN", "COACH")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/sessions/**").hasAnyRole("ADMIN", "COACH")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/sessions/**").hasAnyRole("ADMIN", "COACH")
 
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/members",
-                                "/api/members/**"
-                        ).hasAnyRole("ADMIN", "COACH")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/sessions/*/bookings").hasRole("ADHERENT")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/bookings/**").hasAnyRole("ADMIN", "COACH", "ADHERENT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/plans").hasAnyRole("ADMIN", "COACH", "ADHERENT")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/me/subscription").hasRole("ADHERENT")
 
-                        .requestMatchers(HttpMethod.GET, "/api/v1/classes")
-                        .hasAnyRole("ADMIN", "COACH", "ADHERENT")
-
-                        .requestMatchers(
-                                HttpMethod.POST, "/api/v1/classes", "/api/v1/classes/**")
-                        .hasAnyRole("ADMIN", "COACH")
-
-                        .requestMatchers(
-                                HttpMethod.PUT, "/api/v1/classes/**")
-                        .hasAnyRole("ADMIN", "COACH")
-
-                        .requestMatchers(
-                                HttpMethod.DELETE, "/api/v1/classes/**")
-                        .hasAnyRole("ADMIN", "COACH")
-
-                        .requestMatchers(
-                                HttpMethod.GET, "/api/v1/sessions/management-options")
-                        .hasAnyRole("ADMIN", "COACH")
-
-                        .requestMatchers(
-                                HttpMethod.GET, "/api/v1/sessions", "/api/v1/sessions/**",
-                                "/api/v1/bookings")
-                        .hasAnyRole("ADMIN", "COACH", "ADHERENT")
-
-                        .requestMatchers(
-                                HttpMethod.POST, "/api/v1/sessions")
-                        .hasAnyRole("ADMIN", "COACH")
-
-                        .requestMatchers(
-                                HttpMethod.PUT, "/api/v1/sessions/**")
-                        .hasAnyRole("ADMIN", "COACH")
-
-                        .requestMatchers(
-                                HttpMethod.DELETE, "/api/v1/sessions/**")
-                        .hasAnyRole("ADMIN", "COACH")
-
-                        .requestMatchers(HttpMethod.POST, "/api/v1/sessions/*/bookings")
-                        .hasRole("ADHERENT")
-
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/bookings/**")
-                        .hasAnyRole("ADMIN", "COACH", "ADHERENT")
-
-                        .requestMatchers(HttpMethod.GET, "/api/v1/plans")
-                        .hasAnyRole("ADMIN", "COACH", "ADHERENT")
-
-                        .requestMatchers(HttpMethod.GET, "/api/v1/me/subscription")
-                        .hasRole("ADHERENT")
-
-                        .requestMatchers(HttpMethod.GET, "/api/v1/members/*/subscriptions")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.POST, "/api/v1/members/*/subscriptions")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.GET, "/api/v1/payments")
-                        .hasRole("ADMIN")
-
-                        .requestMatchers(HttpMethod.POST, "/api/v1/payments")
-                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/members/*/subscriptions").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/members/*/subscriptions").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/payments").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/payments").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )

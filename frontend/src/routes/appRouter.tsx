@@ -11,6 +11,7 @@ const RegisterPage = lazy(() => import('@/features/auth/pages/RegisterPage').the
 const RoleDashboardPage = lazy(() => import('@/features/dashboard/pages/RoleDashboardPage').then((m) => ({ default: m.RoleDashboardPage })));
 const CoachDashboardPage = lazy(() => import('@/features/dashboard/pages/CoachDashboardPage').then((m) => ({ default: m.CoachDashboardPage })));
 const CoachManagementPage = lazy(() => import('@/features/coaches/pages/CoachManagementPage').then((m) => ({ default: m.CoachManagementPage })));
+const AdherentDashboardPage = lazy(() => import('@/features/dashboard/pages/AdherentDashboardPage').then((m) => ({ default: m.AdherentDashboardPage })));
 const DashboardStatsRedirect = lazy(() => import('@/features/dashboard/pages/DashboardStatsRedirect').then((m) => ({ default: m.DashboardStatsRedirect })));
 const MemberDetailsPage = lazy(() => import('@/features/members/pages/MemberDetailsPage').then((m) => ({ default: m.MemberDetailsPage })));
 const MemberEditorPage = lazy(() => import('@/features/members/pages/MemberEditorPage').then((m) => ({ default: m.MemberEditorPage })));
@@ -63,7 +64,7 @@ function roleChildren(role: 'COACH' | 'ADHERENT') {
     : [['classes', 'sessions'], ['progress', 'progressRecords'], ['profile', 'users']] as const;
   return [
     { index: true, element: <Navigate to="dashboard" replace /> },
-    { path: 'dashboard', element: role === 'COACH' ? <CoachDashboardPage /> : <RoleDashboardPage /> },
+    { path: 'dashboard', element: role === 'COACH' ? <CoachDashboardPage /> : <AdherentDashboardPage /> },
     ...(role === 'ADHERENT' ? [{ path: 'subscription', element: <MySubscriptionPage /> }] : []),
     ...(role === 'COACH' ? [
       { path: 'schedule', element: <WeeklySchedulePage /> },
