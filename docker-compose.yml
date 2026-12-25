@@ -9,6 +9,8 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - gymflow_postgres_data:/var/lib/postgresql/data
+      - ./database/migrations/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seeds/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
@@ -18,6 +20,7 @@ services:
     restart: unless-stopped
     networks:
       - gymflow_internal
+      - gymflow_host
 
   backend:
     build:
@@ -30,18 +33,26 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env file}
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env file}
+      GYMFLOW_CORS_ALLOWED_ORIGINS: ${GYMFLOW_CORS_ALLOWED_ORIGINS:-http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173}
       GYMFLOW_BOOTSTRAP_ADMIN_EMAIL: ${GYMFLOW_BOOTSTRAP_ADMIN_EMAIL:-admin@gymflow.local}
       GYMFLOW_BOOTSTRAP_ADMIN_PASSWORD: ${GYMFLOW_BOOTSTRAP_ADMIN_PASSWORD:-}
       GYMFLOW_BOOTSTRAP_COACH_EMAIL: ${GYMFLOW_BOOTSTRAP_COACH_EMAIL:-coach@gymflow.local}
       GYMFLOW_BOOTSTRAP_COACH_PASSWORD: ${GYMFLOW_BOOTSTRAP_COACH_PASSWORD:-}
     ports:
       - "${BACKEND_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent http://127.0.0.1:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
     depends_on:
       postgres:
         condition: service_healthy
     restart: unless-stopped
     networks:
       - gymflow_internal
+      - gymflow_host
 
   frontend:
     build:
@@ -54,10 +65,10 @@ services:
       - "${FRONTEND_PORT:-8000}:80"
     depends_on:
       backend:
-        condition: service_started
+        condition: service_healthy
     restart: unless-stopped
     networks:
-      - gymflow_internal
+      - gymflow_host
 
 volumes:
   gymflow_postgres_data:
@@ -66,3 +77,5 @@ networks:
   gymflow_internal:
     driver: bridge
     internal: true
+  gymflow_host:
+    driver: bridge

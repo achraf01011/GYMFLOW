@@ -2,6 +2,30 @@
 
 All notable changes to GymFlow are documented here. This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.0.0] - 2026-12-25
+
+### Added
+
+- Role-based authentication and account registration, login, and current-user endpoints.
+- Member management with search, filtering, updates, and optional account linking; subscription plan and subscription workflows; and payment entry with paginated history.
+- Coach management, course management, session planning, and weekly schedule views.
+- Member reservations with subscription validation, duplicate-booking prevention, capacity protection, and cancellation.
+- Member progress records and physical measurement tracking.
+- Dashboard statistics for role-specific views.
+- Docker Compose deployment for PostgreSQL, the Spring Boot API, and the React frontend, with persistent database storage, health checks, and SQL initialization scripts.
+- Installation, configuration, deployment, and troubleshooting documentation.
+
+### Changed
+
+- PostgreSQL initialization now creates the schema and seeds the built-in subscription plans and plan features on a fresh data volume.
+- Backend CORS origins can be configured through environment variables for local frontend ports.
+- Backend Docker image packaging runs Maven tests before producing the runtime image.
+
+### Fixed
+
+- Docker Compose now publishes the frontend and API to host ports while retaining a private service network.
+- Health-check requests are permitted by backend security configuration.
+
 ## [0.3.0] - 2026-12-24
 
 ### Added

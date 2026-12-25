@@ -1,5 +1,7 @@
 # GYMFLOW Frontend Backend Integration Report
 
+> Historical integration snapshot. This report records the source state and checks from the integration work when it was written; it is not the current endpoint inventory. For current source mappings and runtime verification limits, see [`FRONTEND_BACKEND_INTEGRATION_STATUS.md`](FRONTEND_BACKEND_INTEGRATION_STATUS.md).
+
 ## Executive result
 
 The active Frontend now uses Spring Boot APIs only. Mock adapters and fixtures remain in the repository, but the normal application runtime no longer selects them or silently falls back to them. No Backend files or local `.env` values were changed.

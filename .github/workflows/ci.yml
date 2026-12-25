@@ -14,6 +14,24 @@ jobs:
   backend-test:
     name: Backend - Maven tests
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: gymflow_test
+          POSTGRES_USER: gymflow_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gymflow_test -d gymflow_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/gymflow_test
+      SPRING_DATASOURCE_USERNAME: gymflow_test
+      SPRING_DATASOURCE_PASSWORD: ''
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -25,6 +43,9 @@ jobs:
           java-version: '17'
           cache: maven
           cache-dependency-path: backend/pom.xml
+
+      - name: Generate an ephemeral JWT test secret
+        run: echo "JWT_SECRET=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
 
       - name: Make Maven Wrapper executable
         working-directory: backend
